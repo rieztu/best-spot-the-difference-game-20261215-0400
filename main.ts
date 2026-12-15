@@ -1,148 +1,207 @@
-// Harborlight — hand-in program plus local dev modes:
-//   node main.ts            hand in: copy game/ + screenshots/ to
-//                           $MAKEFUN_OUTPUT_DIR (fallback /output) and
-//                           write dossier.json via vendor/makefun-game.ts
-//   node main.ts --serve    serve game/ over local HTTP for play-testing
-//   node main.ts --selftest verify files exist and fit the competition caps
-// Erasable TypeScript only, so Node 22 runs it directly with type stripping.
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildDossier, DossierError } from './vendor/makefun-game.ts';
-import type { DossierCaps } from './vendor/makefun-game.ts';
+// Duskmark Harbor — entry point for the make.fun hand-in.
+//
+//   node main.ts             copy game/ + screenshots/ into $MAKEFUN_OUTPUT_DIR
+//                            (fallback /output) and write dossier.json there
+//   node main.ts --serve     serve game/ over local HTTP for a quick playtest
+//   node main.ts --selftest  check the entry against every cap, exit 0 if clean
+//
+// Node 22+, standard library only, erasable TypeScript: runs as-is with no
+// build step and no install. The hand-in is deterministic — files are copied
+// in sorted path order with fixed timestamps, so two runs over the same
+// entry produce byte-identical output trees.
 
-const HERE = fileURLToPath(new URL('.', import.meta.url));
-const GAME_DIR = join(HERE, 'game');
-const SHOTS_DIR = join(HERE, 'screenshots');
+import {
+  copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync,
+  statSync, utimesSync, writeFileSync,
+} from "node:fs";
+import { createServer } from "node:http";
+import { dirname, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildDossier, readGameTree } from "./vendor/makefun-game.ts";
 
-// Competition caps: at most 4 screenshots of 256 KiB each, game/ at most
-// 993 files and 48 MiB in total, paths at most 1000 bytes, text 160 KiB.
-const CAPS: DossierCaps = {
+/** The bounty's caps, exactly as its gate states them. */
+const CAPS = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
-};
+} as const;
 
-function walk(dir: string, base: string): string[] {
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const GAME_DIR = join(ROOT, "game");
+const SHOTS_DIR = join(ROOT, "screenshots");
+/** Fixed mtime for every copied file: output bytes never depend on the clock. */
+const FIXED_TIME = new Date("2026-01-01T00:00:00Z");
+
+/** Every file under `dir`, as sorted POSIX-style relative paths. */
+function listFiles(dir: string): string[] {
   const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(full, base));
-    else if (entry.isFile()) out.push(full.slice(base.length + 1));
-  }
-  return out;
+  const walk = (rel: string): void => {
+    const entries = readdirSync(rel === "" ? dir : join(dir, rel), { withFileTypes: true })
+      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const e of entries) {
+      const path = rel === "" ? e.name : `${rel}/${e.name}`;
+      if (e.isDirectory()) walk(path);
+      else if (e.isFile()) out.push(path);
+    }
+  };
+  walk("");
+  return out.sort();
 }
 
-// ---- hand-in (the grader runs `node main.ts`) ----
-function handIn(): number {
-  const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-  mkdirSync(out, { recursive: true });
-  cpSync(GAME_DIR, join(out, 'game'), { recursive: true });
-  mkdirSync(join(out, 'screenshots'), { recursive: true });
-  if (existsSync(SHOTS_DIR)) {
-    cpSync(SHOTS_DIR, join(out, 'screenshots'), { recursive: true });
+/** Copy one tree file-by-file in sorted order, stamping a fixed mtime. */
+function copyTree(from: string, to: string): number {
+  let bytes = 0;
+  for (const rel of listFiles(from)) {
+    const src = join(from, ...rel.split("/"));
+    const dst = join(to, ...rel.split("/"));
+    mkdirSync(dirname(dst), { recursive: true });
+    copyFileSync(src, dst);
+    utimesSync(dst, FIXED_TIME, FIXED_TIME);
+    bytes += statSync(dst).size;
+  }
+  return bytes;
+}
+
+/**
+ * Validate the entry against the caps without writing anything.
+ * Returns a list of problems; empty means the entry is clean.
+ */
+function checkEntry(): string[] {
+  const problems: string[] = [];
+
+  if (!existsSync(join(GAME_DIR, "index.html"))) {
+    problems.push("game/index.html is missing");
   }
   try {
-    writeFileSync(join(out, 'dossier.json'), buildDossier(out, CAPS));
+    const tree = readGameTree(GAME_DIR, {
+      game_max_files: CAPS.game_max_files,
+      game_max_bytes: CAPS.game_max_bytes,
+      game_path_max_bytes: CAPS.game_path_max_bytes,
+    });
+    console.log(
+      `game/: ${tree.count} entries, ${tree.totalBytes} bytes ` +
+      `(caps ${CAPS.game_max_files} entries / ${CAPS.game_max_bytes} bytes)`,
+    );
   } catch (err) {
-    if (err instanceof DossierError) {
-      console.error(`main.ts: no dossier.json written: ${err.message}`);
-      return 1;
+    problems.push(`game/: ${(err as Error).message}`);
+  }
+
+  if (!existsSync(SHOTS_DIR)) {
+    problems.push("screenshots/ is missing");
+  } else {
+    const shots = listFiles(SHOTS_DIR).filter((p) => !p.split("/").pop()!.startsWith("."));
+    if (shots.length === 0) problems.push("screenshots/: no images");
+    if (shots.length > CAPS.screenshots.max) {
+      problems.push(`screenshots/: ${shots.length} images, cap is ${CAPS.screenshots.max}`);
     }
-    throw err;
+    for (const rel of shots) {
+      const size = statSync(join(SHOTS_DIR, ...rel.split("/"))).size;
+      console.log(`screenshots/${rel}: ${size} bytes (cap ${CAPS.screenshots.max_bytes})`);
+      if (size > CAPS.screenshots.max_bytes) {
+        problems.push(`screenshots/${rel}: ${size} bytes, over the ${CAPS.screenshots.max_bytes} cap`);
+      }
+      if (!/\.(png|jpe?g)$/i.test(rel)) {
+        problems.push(`screenshots/${rel}: not a PNG or JPEG`);
+      }
+    }
   }
-  console.log(`Harborlight handed in to ${out}`);
-  return 0;
+
+  // The real proof: buildDossier itself must accept the entry as-is.
+  try {
+    const dossier = buildDossier(ROOT, CAPS);
+    const parsed = JSON.parse(new TextDecoder().decode(dossier)) as {
+      text?: string; images?: unknown[];
+    };
+    const textBytes = Buffer.byteLength(parsed.text ?? "", "utf8");
+    console.log(
+      `dossier: ${dossier.length} bytes, text ${textBytes} bytes ` +
+      `(cap ${CAPS.text_max_bytes}), ${parsed.images?.length ?? 0} images`,
+    );
+    if (textBytes > CAPS.text_max_bytes) {
+      problems.push(`dossier text: ${textBytes} bytes, over the ${CAPS.text_max_bytes} cap`);
+    }
+  } catch (err) {
+    problems.push(`dossier: ${(err as Error).message}`);
+  }
+
+  return problems;
 }
 
-// ---- selftest: the entry is complete and inside every cap ----
-function selftest(): number {
-  let fails = 0;
-  const check = (name: string, cond: boolean, detail?: string): void => {
-    console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${detail ? ` (${detail})` : ''}`);
-    if (!cond) fails++;
-  };
-
-  const indexPath = join(GAME_DIR, 'index.html');
-  check('game/index.html exists', existsSync(indexPath));
-  if (!existsSync(indexPath)) {
-    console.log('SELFTEST: game missing');
-    return 1;
+/** Hand in: copy game/ + screenshots/ to the output dir, write dossier.json. */
+function handIn(): void {
+  const out = resolve(process.env.MAKEFUN_OUTPUT_DIR || "/output");
+  const problems = checkEntry();
+  if (problems.length > 0) {
+    for (const p of problems) console.error(`error: ${p}`);
+    process.exit(1);
   }
-  const html = readFileSync(indexPath, 'utf8');
-  const htmlBytes = statSync(indexPath).size;
-  check('index.html within text cap', htmlBytes <= CAPS.text_max_bytes,
-    `${htmlBytes} <= ${CAPS.text_max_bytes} bytes`);
-  check('game is Harborlight spot-the-difference',
-    html.includes('Harborlight') && html.includes('Differences left'));
-  check('five levels defined',
-    ['Harbor Dusk', 'Lantern Night Market', 'Rainy Blue Dawn', 'Golden Morning', 'Midnight Festival']
-      .every((name) => html.includes(name)));
-  check('no network references in game',
-    !/https?:\/\//.test(html) && !html.includes('fetch('));
-  check('demo parameters supported',
-    html.includes('URLSearchParams') && html.includes('"found"') && html.includes('"win"'));
-
-  const gameFiles = walk(GAME_DIR, GAME_DIR);
-  const gameBytes = gameFiles.reduce((sum, f) => sum + statSync(join(GAME_DIR, f)).size, 0);
-  check('game file count within cap', gameFiles.length <= CAPS.game_max_files,
-    `${gameFiles.length} <= ${CAPS.game_max_files}`);
-  check('game size within cap', gameBytes <= CAPS.game_max_bytes,
-    `${gameBytes} <= ${CAPS.game_max_bytes} bytes`);
-  check('game paths within cap',
-    gameFiles.every((f) => Buffer.byteLength(f) <= CAPS.game_path_max_bytes));
-
-  const shots = existsSync(SHOTS_DIR)
-    ? readdirSync(SHOTS_DIR).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).sort()
-    : [];
-  check('screenshots present', shots.length >= 1, `${shots.length} found`);
-  check('screenshot count within cap', shots.length <= CAPS.screenshots.max,
-    `${shots.length} <= ${CAPS.screenshots.max}`);
-  for (const shot of shots) {
-    const size = statSync(join(SHOTS_DIR, shot)).size;
-    check(`screenshot ${shot} within cap`, size <= CAPS.screenshots.max_bytes,
-      `${size} <= ${CAPS.screenshots.max_bytes} bytes`);
-  }
-
-  console.log(fails === 0 ? 'SELFTEST OK' : `SELFTEST: ${fails} failure(s)`);
-  return fails === 0 ? 0 : 1;
+  mkdirSync(out, { recursive: true });
+  const gameBytes = copyTree(GAME_DIR, join(out, "game"));
+  const shotBytes = copyTree(SHOTS_DIR, join(out, "screenshots"));
+  const dossier = buildDossier(out, CAPS);
+  const dossierPath = join(out, "dossier.json");
+  writeFileSync(dossierPath, dossier);
+  utimesSync(dossierPath, FIXED_TIME, FIXED_TIME);
+  console.log(
+    `handed in to ${out}: game ${gameBytes} bytes, screenshots ${shotBytes} bytes, ` +
+    `dossier.json ${dossier.length} bytes`,
+  );
 }
 
-// ---- serve: local play-test over HTTP ----
 const MIME: Record<string, string> = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
-  '.css': 'text/css', '.json': 'application/json', '.png': 'image/png',
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".svg": "image/svg+xml",
 };
-async function serve(port: number): Promise<void> {
-  const server = createServer(async (req, res) => {
-    try {
-      const url = new URL(req.url ?? '/', 'http://localhost');
-      let path = normalize(join(GAME_DIR, decodeURIComponent(url.pathname)));
-      if (!path.startsWith(GAME_DIR)) { res.writeHead(403); res.end('forbidden'); return; }
-      if (path.endsWith('/')) path = join(path, 'index.html');
-      const body = await readFile(path);
-      res.writeHead(200, { 'content-type': MIME[extname(path)] ?? 'application/octet-stream' });
-      res.end(body);
-    } catch {
-      res.writeHead(404); res.end('not found');
+
+/** Serve game/ on localhost so the game can be playtested in a browser. */
+function serve(): void {
+  const port = Number(process.env.PORT || 8907);
+  const server = createServer((req, res) => {
+    const url = new URL(req.url || "/", "http://localhost");
+    let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    if (rel === "") rel = "index.html";
+    const file = resolve(GAME_DIR, rel);
+    if (!file.startsWith(resolve(GAME_DIR) + sep) && file !== resolve(GAME_DIR, "index.html")) {
+      res.writeHead(403).end("forbidden");
+      return;
     }
+    if (!existsSync(file) || !statSync(file).isFile()) {
+      res.writeHead(404).end("not found");
+      return;
+    }
+    res.writeHead(200, {
+      "content-type": MIME[extname(file).toLowerCase()] || "application/octet-stream",
+      "cache-control": "no-store",
+    });
+    res.end(readFileSync(file));
   });
   server.listen(port, () => {
-    console.log(`Harborlight — open http://localhost:${port}/ to play`);
-    console.log('Click either picture to mark a difference. Keys: H hint, R restart, 1-5 level, arrows switch, M mute.');
+    console.log(`Duskmark Harbor at http://localhost:${port}/  (Ctrl+C to stop)`);
   });
 }
 
 const args = process.argv.slice(2);
-if (args.includes('--selftest')) {
-  process.exitCode = selftest();
-} else if (args.includes('--serve')) {
-  const portArg = args.find((a) => a.startsWith('--port='));
-  await serve(portArg ? Number(portArg.slice(7)) : 8917);
+if (args.includes("--selftest")) {
+  const problems = checkEntry();
+  if (problems.length > 0) {
+    for (const p of problems) console.error(`FAIL: ${p}`);
+    process.exit(1);
+  }
+  console.log("selftest: all caps satisfied");
+} else if (args.includes("--serve")) {
+  serve();
+} else if (args.length === 0) {
+  handIn();
 } else {
-  process.exitCode = handIn();
+  console.error(`unknown argument(s): ${args.join(" ")}`);
+  console.error("usage: node main.ts [--serve | --selftest]");
+  process.exit(2);
 }

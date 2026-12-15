@@ -3,1108 +3,1146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harborlight — Spot the Difference</title>
+<title>Duskmark Harbor — Spot the Difference</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
   :root{
-    --ink:#f4ead8; --muted:#c9b894; --panel:#241a2e; --panel2:#31223f;
-    --gold:#f2b544; --amber:#ffcf6e; --green:#58d68d; --red:#ff6b6b; --cyan:#6ee7e0;
-    --line:rgba(242,181,68,.35);
+    --ink:#f4ead8; --muted:#b9c4dd; --gold:#ffc857; --gold2:#ff9f43;
+    --panel:#141c33; --panel2:#1b2747; --line:#33436e; --good:#3ddc97; --bad:#ff5d73;
   }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
   body{
-    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    min-height:100vh; color:var(--ink);
+    font-family:"Trebuchet MS","Segoe UI",Verdana,system-ui,sans-serif;
     background:
-      radial-gradient(1100px 520px at 18% -8%, #4a2a52 0%, transparent 60%),
-      radial-gradient(900px 500px at 88% -12%, #173f4d 0%, transparent 55%),
-      linear-gradient(180deg,#191021 0%,#120b1c 55%,#0d0816 100%);
-    color:var(--ink); min-height:100vh; padding:14px 16px 18px;
+      radial-gradient(1100px 520px at 18% -8%, #3a2a63 0%, transparent 60%),
+      radial-gradient(900px 500px at 88% -10%, #173a5e 0%, transparent 55%),
+      linear-gradient(180deg,#0b1124 0%,#101a36 55%,#0a0f20 100%);
   }
-  .wrap{max-width:1300px;margin:0 auto}
-  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:13px}
-  .lamp-badge{
-    width:52px;height:52px;border-radius:16px;flex:0 0 auto;
-    background:radial-gradient(circle at 50% 42%,#ffe9a8 0 18%,#f2b544 34%,#8a4b1d 72%,#4a2a12 100%);
-    box-shadow:0 0 26px rgba(242,181,68,.45), inset 0 0 0 2px rgba(255,233,168,.5);
-    position:relative;
+  .wrap{max-width:1420px;margin:0 auto;padding:18px 22px 26px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px}
+  .badge{
+    width:56px;height:56px;border-radius:16px;flex:0 0 auto;
+    background:linear-gradient(150deg,#ffd97a,#ff9f43 55%,#e4572e);
+    box-shadow:0 10px 26px rgba(255,159,67,.35), inset 0 2px 0 rgba(255,255,255,.55);
+    display:grid;place-items:center;font-size:30px;color:#40260a;font-weight:900;
   }
-  .lamp-badge::after{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:3px;margin-left:-1.5px;
-    background:rgba(74,42,18,.55);border-radius:2px}
-  h1{font-family:Georgia,"Times New Roman",serif;font-size:34px;letter-spacing:.5px;line-height:1;
-     color:#ffe9bb;text-shadow:0 2px 14px rgba(242,181,68,.35)}
-  h1 .thin{color:var(--gold);font-style:italic}
-  .tagline{color:var(--muted);font-size:13.5px;margin-top:5px;letter-spacing:.4px}
-  .level-title{text-align:right}
-  .level-title .kicker{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
-  .level-title .name{font-family:Georgia,serif;font-size:24px;color:#fff3d6;margin-top:2px}
-  .hud{display:flex;gap:10px;align-items:stretch;margin:14px 0 12px;flex-wrap:wrap}
-  .pill{
+  h1{margin:0;font-size:40px;letter-spacing:.5px;line-height:1;
+     background:linear-gradient(90deg,#ffe9b8,#ffc857 45%,#ff9f6e);
+     -webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{margin:5px 0 0;color:var(--muted);font-size:15px}
+  .tag b{color:var(--gold)}
+  .hud{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+  .stat{
     background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:1px solid var(--line);border-radius:14px;padding:7px 16px 8px;
-    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
-    display:flex;flex-direction:column;justify-content:center;min-width:104px;
+    border:1px solid var(--line);border-radius:14px;padding:7px 16px 8px;min-width:104px;text-align:center;
+    box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07);
   }
-  .pill .lab{font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted)}
-  .pill .val{font-size:25px;font-weight:700;line-height:1.12;font-variant-numeric:tabular-nums}
-  .pill.left{background:linear-gradient(180deg,#5a3a14,#3d270e);border-color:rgba(255,207,110,.65);
-    box-shadow:0 0 22px rgba(242,181,68,.28),0 6px 18px rgba(0,0,0,.4)}
-  .pill.left .val{color:var(--amber);font-size:31px}
-  .pill.left .lab{color:#ffd98f}
-  .hearts{color:var(--red);letter-spacing:3px;font-size:22px}
-  .hearts .off{color:#5a4356}
-  .spacer{flex:1}
-  button{
-    font:inherit;cursor:pointer;border-radius:14px;border:1px solid var(--line);
-    background:linear-gradient(180deg,#3a2a4d,#2a1d3a);color:var(--ink);
-    padding:10px 18px;font-weight:600;font-size:15px;
-    box-shadow:0 6px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
-    transition:transform .08s, box-shadow .15s, filter .15s;
+  .stat .k{font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+  .stat .v{font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat.left{border-color:#8a6a25;background:linear-gradient(180deg,#3a2c12,#241b0c)}
+  .stat.left .v{color:var(--gold);font-size:32px}
+  .stat .v.hearts{color:var(--bad);letter-spacing:2px;font-size:22px;padding-top:3px}
+  .bar{display:flex;align-items:center;gap:14px;margin:14px 0 12px;flex-wrap:wrap}
+  .levelname{font-size:20px;font-weight:800}
+  .levelname span{color:var(--muted);font-weight:600;font-size:15px}
+  .dots{display:flex;gap:7px;align-items:center}
+  .dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);background:#0e1730;cursor:pointer;padding:0}
+  .dot.done{background:var(--good);border-color:var(--good)}
+  .dot.now{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,200,87,.22)}
+  .progress{flex:1;min-width:160px;height:12px;border-radius:99px;background:#0e1730;border:1px solid var(--line);overflow:hidden}
+  .progress i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#3ddc97,#ffc857);transition:width .45s ease}
+  button.act{
+    font:inherit;font-weight:800;color:#2a1c05;cursor:pointer;border:0;border-radius:12px;
+    padding:10px 18px;background:linear-gradient(180deg,#ffd97a,#ffb347);
+    box-shadow:0 6px 16px rgba(255,179,71,.30), inset 0 1px 0 rgba(255,255,255,.6);
   }
-  button:hover{filter:brightness(1.14)}
-  button:active{transform:translateY(1px)}
-  button.primary{background:linear-gradient(180deg,#ffc95e,#e89b2a);color:#3a2408;border-color:#ffe0a0;
-    box-shadow:0 6px 20px rgba(242,181,68,.4)}
-  button:disabled{opacity:.42;cursor:default;filter:none}
-  .progress-row{display:flex;align-items:center;gap:12px;margin:2px 2px 12px}
-  .progress-track{flex:1;height:9px;border-radius:99px;background:#2c1f3d;border:1px solid rgba(255,255,255,.07);overflow:hidden}
-  .progress-fill{height:100%;width:0%;border-radius:99px;
-    background:linear-gradient(90deg,#e89b2a,var(--amber),var(--green));transition:width .45s ease}
-  .dots{display:flex;gap:7px}
-  .dot{width:34px;height:34px;border-radius:11px;padding:0;font-size:14px;display:grid;place-items:center}
-  .dot.current{background:linear-gradient(180deg,#ffc95e,#e89b2a);color:#3a2408;border-color:#ffe0a0}
-  .dot.done{border-color:rgba(88,214,141,.7);color:var(--green)}
-  .boards{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .board{
-    background:linear-gradient(180deg,#2e2140,#1d1429);border:1px solid var(--line);
-    border-radius:18px;padding:10px 10px 8px;box-shadow:0 14px 34px rgba(0,0,0,.45);
+  button.act:hover{filter:brightness(1.07)}
+  button.act:disabled{opacity:.45;cursor:default;filter:grayscale(.4)}
+  button.ghost{background:#1b2747;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .stage{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .frame{
+    background:linear-gradient(180deg,#232f55,#131c36);border:1px solid var(--line);
+    border-radius:18px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.5);
   }
-  .board .cap{display:flex;justify-content:space-between;align-items:center;padding:1px 4px 8px;
-    font-size:11.5px;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted)}
-  .board .cap b{color:var(--amber);letter-spacing:1px}
-  canvas{display:block;width:100%;height:auto;border-radius:11px;cursor:crosshair;
-    box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}
-    70%{transform:translateX(-4px)}88%{transform:translateX(3px)}}
-  .shake{animation:shake .38s ease}
+  .frame .cap{display:flex;justify-content:space-between;color:var(--muted);
+    font-size:12px;letter-spacing:2.5px;text-transform:uppercase;padding:2px 4px 8px}
+  .frame .cap b{color:var(--gold)}
+  canvas.scene{display:block;width:100%;height:auto;border-radius:10px;cursor:crosshair;background:#1a2447}
+  .toast{
+    min-height:30px;text-align:center;font-size:17px;font-weight:700;color:var(--muted);padding-top:10px;
+  }
+  .toast.good{color:var(--good)} .toast.bad{color:var(--bad)}
+  .keys{text-align:center;color:#7e8db1;font-size:13px;margin-top:2px}
+  .keys b{color:var(--muted);background:#1b2747;border:1px solid var(--line);
+    border-bottom-width:3px;border-radius:6px;padding:0 7px;font-weight:700}
   .overlay{
     position:absolute;inset:0;display:none;place-items:center;z-index:5;border-radius:18px;
-    background:radial-gradient(640px 340px at 50% 42%,rgba(64,38,84,.88),rgba(16,9,26,.93));
-    backdrop-filter:blur(2px);text-align:center;padding:24px;
+    background:radial-gradient(closest-side,rgba(10,14,30,.18),rgba(10,14,30,.48));
   }
   .overlay.show{display:grid}
-  .overlay .card{max-width:520px}
-  .overlay .stars{font-size:44px;letter-spacing:10px;color:var(--gold);
-    text-shadow:0 0 24px rgba(242,181,68,.65)}
-  .overlay .stars .off{color:#57436b;text-shadow:none}
-  .overlay h2{font-family:Georgia,serif;font-size:38px;color:#ffe9bb;margin:8px 0 6px}
-  .overlay p{color:var(--muted);font-size:15.5px;line-height:1.55}
-  .overlay .big-score{font-size:30px;font-weight:800;color:#fff;margin:12px 0 4px;font-variant-numeric:tabular-nums}
-  .overlay .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-  footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px;
-    color:var(--muted);font-size:13px}
-  kbd{background:#31223f;border:1px solid rgba(255,255,255,.16);border-bottom-width:2px;border-radius:5px;
-    padding:0 6px;font-family:inherit;font-size:12px;color:var(--ink)}
-  .toast{min-height:19px;color:var(--amber);font-weight:600}
-  @media (max-width:760px){.boards{grid-template-columns:1fr}h1{font-size:27px}.level-title{text-align:left}}
+  .card{
+    text-align:center;padding:34px 52px;border-radius:22px;max-width:560px;
+    background:linear-gradient(180deg,#24315c,#16203f);border:1px solid #4a5d96;
+    box-shadow:0 30px 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .card .stars{font-size:44px;letter-spacing:8px;color:var(--gold);text-shadow:0 4px 18px rgba(255,200,87,.5)}
+  .card h2{margin:6px 0 4px;font-size:36px}
+  .card p{margin:6px 0;color:var(--muted);font-size:16px;line-height:1.5}
+  .card p b{color:var(--ink)}
+  .card .row{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  @media (max-width:900px){
+    .stage{grid-template-columns:1fr}
+    h1{font-size:30px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand">
-      <div class="lamp-badge" aria-hidden="true"></div>
+      <div class="badge">&#9875;</div>
       <div>
-        <h1>Harbor<span class="thin">light</span></h1>
-        <div class="tagline">Spot the difference on the evening pier — click either picture.</div>
+        <h1>DUSKMARK HARBOR</h1>
+        <p class="tag">Spot the difference &mdash; two harbor scenes, <b>one of them is lying</b>. Click every change you can find.</p>
       </div>
     </div>
-    <div class="level-title">
-      <div class="kicker" id="levelKicker">Level 1 of 5</div>
-      <div class="name" id="levelName">Harbor Dusk</div>
+    <div class="hud">
+      <div class="stat left"><div class="k">Differences left</div><div class="v" id="left">8</div></div>
+      <div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+      <div class="stat"><div class="k">Time</div><div class="v" id="time">0:00</div></div>
+      <div class="stat"><div class="k">Lives</div><div class="v hearts" id="lives">&#10084;&#10084;&#10084;&#10084;&#10084;</div></div>
     </div>
   </header>
 
-  <div class="hud">
-    <div class="pill left"><span class="lab">Differences left</span><span class="val" id="leftVal">8</span></div>
-    <div class="pill"><span class="lab">Score</span><span class="val" id="scoreVal">0</span></div>
-    <div class="pill"><span class="lab">Time</span><span class="val" id="timeVal">0:00</span></div>
-    <div class="pill"><span class="lab">Lives</span><span class="val hearts" id="livesVal">♥♥♥</span></div>
-    <div class="spacer"></div>
-    <button id="hintBtn" title="Reveal one difference (−50 pts)">💡 Hint <span style="opacity:.65;font-weight:500">−50</span></button>
-    <button id="restartBtn" title="Restart this level">↺ Restart</button>
-    <button id="soundBtn" title="Toggle sound">🔊</button>
+  <div class="bar">
+    <div class="levelname" id="levelname">Level 1 <span>&middot; Sunset Quay</span></div>
+    <div class="dots" id="dots"></div>
+    <div class="progress"><i id="prog"></i></div>
+    <button class="act" id="hintBtn" type="button">Hint (&minus;150) &middot; <span id="hints">3</span> left</button>
+    <button class="act ghost" id="restartBtn" type="button">Restart level</button>
   </div>
 
-  <div class="progress-row">
-    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="dots" id="levelDots"></div>
-  </div>
-
-  <div class="boards" id="boards">
-    <div class="board" id="boardA">
-      <div class="cap"><span>Original</span><b>A</b></div>
-      <canvas id="cvA" width="640" height="480"></canvas>
+  <div class="stage" id="stage">
+    <div class="frame">
+      <div class="cap"><span>Original</span><b>Panel A</b></div>
+      <canvas class="scene" id="cvA" width="640" height="480"></canvas>
     </div>
-    <div class="board" id="boardB">
-      <div class="cap"><span>Something changed…</span><b>B</b></div>
-      <canvas id="cvB" width="640" height="480"></canvas>
+    <div class="frame">
+      <div class="cap"><span>Altered</span><b>Panel B</b></div>
+      <canvas class="scene" id="cvB" width="640" height="480"></canvas>
     </div>
     <div class="overlay" id="overlay">
       <div class="card">
-        <div class="stars" id="ovStars">★★★</div>
+        <div class="stars" id="ovStars">&#9733;&#9733;&#9733;</div>
         <h2 id="ovTitle">Level complete!</h2>
         <p id="ovText"></p>
-        <div class="big-score" id="ovScore"></div>
         <div class="row">
-          <button id="ovReplay">↺ Play again</button>
-          <button class="primary" id="ovNext">Next level →</button>
+          <button class="act" id="ovMain" type="button">Next level</button>
+          <button class="act ghost" id="ovReplay" type="button">Replay level</button>
         </div>
       </div>
     </div>
   </div>
 
-  <footer>
-    <div class="toast" id="toast">Find every change hiding in picture B.</div>
-    <div><kbd>H</kbd> hint &nbsp;<kbd>R</kbd> restart &nbsp;<kbd>1</kbd>–<kbd>5</kbd> level &nbsp;<kbd>←</kbd><kbd>→</kbd> switch &nbsp;<kbd>M</kbd> mute</div>
-  </footer>
+  <div class="toast" id="toast">Click a spot that differs between the two panels &mdash; either panel works.</div>
+  <div class="keys">
+    <b>H</b> hint &nbsp; <b>R</b> restart &nbsp; <b>&larr;</b><b>&rarr;</b> change level &nbsp; <b>1</b>&ndash;<b>6</b> jump to level &nbsp; wrong clicks cost a life
+  </div>
 </div>
 
 <script>
 "use strict";
-/* ================= Harborlight — a procedural spot-the-difference game =================
-   Both pictures are painted by the same scene function. Picture B applies the
-   level's list of differences (missing / recolored / moved / added objects),
-   each with a click target. No images, no network: everything is canvas.     */
+/* ================================================================
+   DUSKMARK HARBOR — a procedural spot-the-difference game.
+   Both panels are painted by the same scene function. The altered
+   panel simply applies the level's list of differences (hide /
+   recolor / shift / add) while it paints, so the two pictures are
+   guaranteed identical everywhere else. No images, no network:
+   every lantern, boat and reflection is drawn with canvas paths.
+   ================================================================ */
 
-const W = 640, H = 480;
+const W = 640, H = 480;              // panel coordinate space
+const cvA = document.getElementById("cvA");
+const cvB = document.getElementById("cvB");
+const ctxA = cvA.getContext("2d");
+const ctxB = cvB.getContext("2d");
+const $ = id => document.getElementById(id);
 
-/* Difference catalogue: id -> click target in scene coordinates. */
-const DIFFS = {
-  sun:     { x: 502, y: 92,  r: 42, label: "the sun turned into a crescent moon" },
-  lamp:    { x: 70,  y: 140, r: 36, label: "the lighthouse beam went out" },
-  clock:   { x: 405, y: 168, r: 27, label: "the clock shows a different time" },
-  sail:    { x: 205, y: 330, r: 40, label: "the big sail changed colour" },
-  flag:    { x: 470, y: 318, r: 27, label: "a boat flag vanished" },
-  lantern: { x: 320, y: 56,  r: 22, label: "one festival lantern is missing" },
-  cat:     { x: 282, y: 438, r: 28, label: "the pier cat wandered off" },
-  crates:  { x: 72,  y: 436, r: 38, label: "an extra crate appeared" },
-  awning:  { x: 548, y: 402, r: 42, label: "the stall awning changed colour" },
-  sign:    { x: 152, y: 410, r: 30, label: "the signpost now points the other way" },
-  window:  { x: 250, y: 235, r: 22, label: "one lit window went dark" },
-  barrel:  { x: 368, y: 448, r: 26, label: "a barrel is missing" },
-  bird:    { x: 150, y: 108, r: 26, label: "an extra gull joined the flock" },
-  smoke:   { x: 226, y: 152, r: 32, label: "the chimney smoke stopped" },
-  flower:  { x: 438, y: 450, r: 24, label: "a pot of flowers appeared" },
-  door:    { x: 335, y: 300, r: 26, label: "the harbour door was repainted" },
-};
-
-const LEVELS = [
-  { name: "Harbor Dusk", sub: "The fleet comes home under a copper sky.",
-    sky: ["#2c2150", "#7a3560", "#e8793f"], sun: "#ffd98a", sunCore: "#fff3cf",
-    hill: "#3a2a55", hill2: "#2c1f45", buildings: ["#4a3054", "#5a3757", "#3f2a52", "#633d5c"],
-    roof: "#2a1c3d", water: ["#7a4460", "#33254e"], dock: "#4c3423", dockEdge: "#6b4a2e",
-    accent: "#f2b544", sail: "#f6ead2", sailAlt: "#d95f4b", awning: "#c6503f", awningAlt: "#2e7f86",
-    lanterns: ["#ffb84d", "#ff7e5f", "#ffd98a", "#f28bb4"], stars: 0.35, glow: 0.9,
-    diffs: ["sun", "sail", "cat", "lantern", "window", "flag", "awning", "sign"] },
-  { name: "Lantern Night Market", sub: "Paper lanterns, hot noodles, and a teal midnight.",
-    sky: ["#0b2233", "#123f4a", "#1d6a6a"], sun: "#f4ead0", sunCore: "#fffaf0",
-    hill: "#12303d", hill2: "#0d2431", buildings: ["#1b3d47", "#234a4e", "#17333f", "#2a5450"],
-    roof: "#0e2731", water: ["#1d5a5e", "#0d2b3a"], dock: "#3d2c20", dockEdge: "#5a4130",
-    accent: "#ffcf6e", sail: "#e8f0e2", sailAlt: "#e8a13c", awning: "#b83a5e", awningAlt: "#e8a13c",
-    lanterns: ["#ff5f7e", "#ffb84d", "#6ee7e0", "#ffd98a", "#f28bb4"], stars: 0.8, glow: 1.15,
-    diffs: ["sun", "lamp", "clock", "barrel", "crates", "bird", "door", "flower", "smoke"] },
-  { name: "Rainy Blue Dawn", sub: "First light through harbour rain; everything glistens.",
-    sky: ["#33455e", "#5d7592", "#a8b8c4"], sun: "#e8e2cc", sunCore: "#f7f2de",
-    hill: "#42536b", hill2: "#35465c", buildings: ["#4c5d74", "#5a6c84", "#44546c", "#63768e"],
-    roof: "#2f3d52", water: ["#6d87a0", "#3c5068"], dock: "#46392c", dockEdge: "#63513c",
-    accent: "#ffd98a", sail: "#eef0ea", sailAlt: "#7a9cc4", awning: "#5d7fa8", awningAlt: "#c47a4b",
-    lanterns: ["#ffd98a", "#ffb84d", "#f4ead0"], stars: 0.05, glow: 0.55,
-    diffs: ["sun", "clock", "sail", "window", "cat", "barrel", "sign", "flag", "lantern"] },
-  { name: "Golden Morning", sub: "Gulls, fresh paint, and coffee on the quay.",
-    sky: ["#7fb2d9", "#c9d9c9", "#f7d98f"], sun: "#ffe9a8", sunCore: "#fff8dc",
-    hill: "#6d8f6a", hill2: "#55755a", buildings: ["#a8b8a0", "#c4b294", "#94a8b4", "#bfae8e"],
-    roof: "#6a5540", water: ["#8fc4c9", "#4d8a96"], dock: "#6b4a2e", dockEdge: "#8a6540",
-    accent: "#e8793f", sail: "#fff6e0", sailAlt: "#4d9a8a", awning: "#4d9a8a", awningAlt: "#e8793f",
-    lanterns: ["#ffd98a", "#ff9e6e", "#fff3cf"], stars: 0, glow: 0.45,
-    diffs: ["lantern", "awning", "crates", "door", "bird", "flower", "lamp", "sail", "window"] },
-  { name: "Midnight Festival", sub: "The whole pier dressed up — ten changes to find.",
-    sky: ["#0a0f2e", "#1d1f52", "#43306e"], sun: "#e8ecff", sunCore: "#ffffff",
-    hill: "#1c1c42", hill2: "#141433", buildings: ["#2a2a58", "#35356a", "#23234c", "#3d3672"],
-    roof: "#12122c", water: ["#33306e", "#141433"], dock: "#33241c", dockEdge: "#4c3626",
-    accent: "#ffcf6e", sail: "#e8ecff", sailAlt: "#f28bb4", awning: "#7a3fa8", awningAlt: "#2e7f86",
-    lanterns: ["#ff5f7e", "#6ee7e0", "#ffd98a", "#b48be8", "#ffb84d"], stars: 1, glow: 1.3,
-    diffs: ["sun", "lamp", "clock", "cat", "awning", "window", "flag", "smoke", "flower", "sign"] },
-];
-
-/* ---------- tiny drawing helpers ---------- */
-function mulberry(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+/* ---------- deterministic rng: same seed -> same windows/stars ---------- */
+function rng(seed){
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function rr(c, x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
-  c.beginPath();
-  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
-  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
-}
-function circ(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); }
-function poly(c, pts) {
-  c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-  c.closePath();
-}
-function vgrad(c, x, y, w, h, stops) {
-  const g = c.createLinearGradient(x, y, x, y + h);
-  for (const [o, col] of stops) g.addColorStop(o, col);
-  return g;
-}
-function glowDot(c, x, y, r, color, strength) {
-  const g = c.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)");
-  c.save(); c.globalAlpha = strength; c.fillStyle = g;
-  c.fillRect(x - r, y - r, r * 2, r * 2); c.restore();
-}
+const lerp = (a, b, t) => a + (b - a) * t;
 
-/* ---------- atmosphere: weather, fireworks, reflections, foreground ----------
-   Painted identically on both pictures (seeded, same clock), so it adds
-   life without ever creating an accidental extra difference.            */
-function drawAtmosphere(c, level, t) {
-  const name = level.name;
+/* ---------- level definitions ----------
+   Each difference: {key, x, y, r, kind, label, alt?, dx?, dy?}
+   kind: "hide" (present in A, gone in B), "add" (only in B),
+         "recolor" (alt colour in B), "shift" (moved by dx,dy in B). */
+const LEVELS = [
+{
+  name: "Sunset Quay", seed: 1101,
+  sky: ["#2b2a63", "#7a3b69", "#e2703a", "#ffb35c"],
+  sea: ["#7a4460", "#3c3358", "#232747"], hill: "#3d3266", hill2: "#2c2450",
+  town: "#46325e", townDark: "#352550", roof: "#2a1e44", dock: "#4a3350", dockTop: "#6b4a5e",
+  body: "sun", bodyCol: "#ffd97a", stars: 0.35, decor: "plain",
+  diffs: [
+    {key:"sail",     x:296, y:300, r:44, kind:"recolor", alt:"#2ec4b6", label:"the big sail changed colour"},
+    {key:"flag",     x:318, y:238, r:26, kind:"hide",    label:"the mast flag vanished"},
+    {key:"lampL",    x:176, y:330, r:30, kind:"hide",    label:"the left dock lamp went out"},
+    {key:"cat",      x:214, y:430, r:30, kind:"hide",    label:"the harbour cat wandered off"},
+    {key:"awning",   x:82,  y:372, r:40, kind:"recolor", alt:"#3a86ff", label:"the market awning changed colour"},
+    {key:"clock",    x:105, y:176, r:30, kind:"recolor", alt:"#ff5d73", label:"the clock face turned red"},
+    {key:"hull",     x:430, y:392, r:40, kind:"recolor", alt:"#8338ec", label:"the fishing boat hull changed colour"},
+    {key:"birds",    x:398, y:96,  r:40, kind:"add",     label:"extra birds appeared in the sky"},
+  ],
+},
+{
+  name: "Blue Hour Market", seed: 2202,
+  sky: ["#0d1b3e", "#1d3a6e", "#3a6ea5", "#e8a87c"],
+  sea: ["#2c4a72", "#1c3157", "#12203e"], hill: "#1c2f55", hill2: "#152342",
+  town: "#24365e", townDark: "#1a2a4a", roof: "#101d38", dock: "#2e3350", dockTop: "#454a6e",
+  body: "moon", bodyCol: "#f4ead8", stars: 0.8, decor: "market",
+  diffs: [
+    {key:"moon",     x:112, y:82,  r:42, kind:"recolor", alt:"#ffc857", label:"the moon turned golden"},
+    {key:"beam",     x:500, y:150, r:46, kind:"hide",    label:"the lighthouse beam switched off"},
+    {key:"bulb",     x:306, y:112, r:32, kind:"hide",    label:"one festoon bulb went missing"},
+    {key:"sign",     x:50,  y:168, r:34, kind:"recolor", alt:"#3ddc97", label:"the harbour sign changed colour"},
+    {key:"barrel",   x:596, y:438, r:32, kind:"hide",    label:"a barrel disappeared from the dock"},
+    {key:"rowboat",  x:252, y:442, r:42, kind:"shift", dx:44, dy:-6, label:"the rowing boat drifted sideways"},
+    {key:"umbrella", x:368, y:414, r:34, kind:"recolor", alt:"#ffbe0b", label:"the umbrella changed colour"},
+    {key:"towerwin", x:438, y:214, r:30, kind:"hide",    label:"the water-tower window went dark"},
+    {key:"stallR",   x:566, y:372, r:40, kind:"recolor", alt:"#06d6a0", label:"the right stall awning changed colour"},
+  ],
+},
+{
+  name: "Dawn Ferry", seed: 3303,
+  sky: ["#5a7bb5", "#c98bb0", "#f7b267", "#ffe3a3"],
+  sea: ["#c98a7d", "#6e6aa8", "#3d4479"], hill: "#5d5a94", hill2: "#48457c",
+  town: "#5c4a7a", townDark: "#483a63", roof: "#382c50", dock: "#54405e", dockTop: "#75597c",
+  body: "sun", bodyCol: "#fff3c4", stars: 0, decor: "ferry",
+  diffs: [
+    {key:"sail",     x:296, y:300, r:44, kind:"hide",    label:"the small sail was taken down"},
+    {key:"lampR",    x:478, y:330, r:30, kind:"recolor", alt:"#ff5d73", label:"the right dock lamp turned red"},
+    {key:"cat",      x:214, y:430, r:30, kind:"shift", dx:-52, dy:4, label:"the cat moved to another crate"},
+    {key:"crate",    x:52,  y:444, r:34, kind:"add",     label:"an extra crate appeared"},
+    {key:"clock",    x:105, y:176, r:30, kind:"hide",    label:"the clock face went blank"},
+    {key:"flag",     x:318, y:238, r:26, kind:"recolor", alt:"#06d6a0", label:"the mast flag changed colour"},
+    {key:"hull",     x:430, y:392, r:40, kind:"shift", dx:-40, dy:5, label:"the fishing boat moved"},
+    {key:"birds",    x:398, y:96,  r:40, kind:"hide",    label:"the bird flock flew away"},
+    {key:"anchor",   x:322, y:452, r:30, kind:"recolor", alt:"#ffd166", label:"the dock anchor turned gold"},
+    {key:"bulb",     x:306, y:112, r:32, kind:"recolor", alt:"#ff5d73", label:"a festoon bulb turned red"},
+  ],
+},
+{
+  name: "Emerald Rain", seed: 4404,
+  sky: ["#123332", "#1d5250", "#2e7d74", "#9fd8c9"],
+  sea: ["#2e6e66", "#1d4a4c", "#123236"], hill: "#1a403e", hill2: "#12302f",
+  town: "#23484a", townDark: "#183638", roof: "#0f2729", dock: "#2c3f3d", dockTop: "#435c57",
+  body: "moon", bodyCol: "#dff5ec", stars: 0.15, decor: "rain",
+  diffs: [
+    {key:"beam",     x:500, y:150, r:46, kind:"recolor", alt:"#ff9f43", label:"the lighthouse beam turned amber"},
+    {key:"awning",   x:82,  y:372, r:40, kind:"hide",    label:"the left stall lost its awning"},
+    {key:"umbrella", x:368, y:414, r:34, kind:"hide",    label:"the umbrella folded away"},
+    {key:"sign",     x:50,  y:168, r:34, kind:"shift", dx:0, dy:34, label:"the harbour sign slipped down"},
+    {key:"lampL",    x:176, y:330, r:30, kind:"recolor", alt:"#3ddc97", label:"the left lamp turned green"},
+    {key:"sail",     x:296, y:300, r:44, kind:"recolor", alt:"#ef476f", label:"the big sail turned pink"},
+    {key:"barrel",   x:596, y:438, r:32, kind:"add",     label:"an extra barrel appeared"},
+    {key:"towerwin", x:438, y:214, r:30, kind:"recolor", alt:"#ff5d73", label:"the tower window turned red"},
+    {key:"rowboat",  x:252, y:442, r:42, kind:"recolor", alt:"#ffd166", label:"the rowing boat turned yellow"},
+  ],
+},
+{
+  name: "Midnight Festival", seed: 5505,
+  sky: ["#070b26", "#141c4d", "#2c2a72", "#5a3d8a"],
+  sea: ["#2c2a66", "#1a1c4a", "#0e1030"], hill: "#1a1c4a", hill2: "#121338",
+  town: "#23245c", townDark: "#191a47", roof: "#101133", dock: "#2a2a52", dockTop: "#3f3f74",
+  body: "moon", bodyCol: "#fdf6e3", stars: 1, decor: "festival",
+  diffs: [
+    {key:"firework", x:212, y:92,  r:48, kind:"hide",    label:"a firework burst vanished"},
+    {key:"moon",     x:112, y:82,  r:42, kind:"hide",    label:"the moon slipped behind cloud"},
+    {key:"bulb",     x:320, y:112, r:36, kind:"add",     label:"an extra festoon bulb appeared"},
+    {key:"stallR",   x:566, y:372, r:40, kind:"hide",    label:"the right stall closed up"},
+    {key:"cat",      x:214, y:430, r:30, kind:"recolor", alt:"#f4a261", label:"the cat turned ginger"},
+    {key:"flag",     x:318, y:238, r:26, kind:"add",     label:"a second flag appeared on the mast"},
+    {key:"hull",     x:430, y:392, r:40, kind:"hide",    label:"the fishing boat sailed away"},
+    {key:"lampR",    x:478, y:330, r:30, kind:"hide",    label:"the right dock lamp went out"},
+    {key:"anchor",   x:322, y:452, r:30, kind:"hide",    label:"the dock anchor was removed"},
+    {key:"clock",    x:105, y:176, r:30, kind:"recolor", alt:"#3ddc97", label:"the clock face turned green"},
+  ],
+},
+{
+  name: "Snowy Eve", seed: 6606,
+  sky: ["#2c3a63", "#54648f", "#93a7c9", "#e8d9c0"],
+  sea: ["#7d92b5", "#4a5d85", "#2e3c5e"], hill: "#46557e", hill2: "#36466b",
+  town: "#4c5878", townDark: "#3d4966", roof: "#2c3752", dock: "#4a4356", dockTop: "#e8ecf4",
+  body: "moon", bodyCol: "#fdf6e3", stars: 0.5, decor: "snow",
+  diffs: [
+    {key:"moon",     x:112, y:82,  r:42, kind:"recolor", alt:"#ffb3c1", label:"the moon blushed pink"},
+    {key:"sail",     x:296, y:300, r:44, kind:"recolor", alt:"#4361ee", label:"the big sail turned blue"},
+    {key:"cat",      x:214, y:430, r:30, kind:"hide",    label:"the cat went in from the cold"},
+    {key:"lampR",    x:478, y:330, r:30, kind:"hide",    label:"the right dock lamp froze out"},
+    {key:"sign",     x:50,  y:168, r:34, kind:"recolor", alt:"#c9184a", label:"the harbour sign turned crimson"},
+    {key:"barrel",   x:596, y:438, r:32, kind:"add",     label:"an extra barrel appeared in the snow"},
+    {key:"clock",    x:105, y:176, r:30, kind:"recolor", alt:"#ffd166", label:"the clock face turned gold"},
+    {key:"umbrella", x:368, y:414, r:34, kind:"recolor", alt:"#2a9d8f", label:"the umbrella turned teal"},
+    {key:"birds",    x:398, y:96,  r:40, kind:"add",     label:"winter birds crossed the sky"},
+    {key:"hull",     x:430, y:392, r:40, kind:"recolor", alt:"#e4572e", label:"the fishing boat hull turned orange"},
+  ],
+},
+];
 
-  /* lantern reflections trembling on the water */
-  const lr = mulberry(31337);
-  for (let i = 0; i < 26; i++) {
-    const x = 24 + lr() * 592, y = 330 + lr() * 74;
-    const col = level.lanterns[i % level.lanterns.length];
-    const wob = Math.sin(t * 2.1 + i * 2.4) * 2.2;
-    c.save();
-    c.globalAlpha = 0.1 + lr() * 0.16;
-    c.strokeStyle = col; c.lineWidth = 2.4; c.lineCap = "round";
-    c.beginPath(); c.moveTo(x + wob - 5, y); c.lineTo(x + wob + 5 + lr() * 8, y); c.stroke();
-    c.restore();
-  }
+/* ================================================================
+   SCENE PAINTER — one function paints both panels.
+   `alt` is false for panel A, true for panel B (differences applied).
+   ================================================================ */
+function paintScene(ctx, lv, alt, t){
+  const R = rng(lv.seed);
+  const diffOf = key => alt ? lv.diffs.find(d => d.key === key) : null;
+  const gone   = key => { const d = diffOf(key); return d && d.kind === "hide"; };
+  const added  = key => { const d = diffOf(key); return d && d.kind === "add"; };
+  const col    = (key, normal) => { const d = diffOf(key); return d && d.kind === "recolor" ? d.alt : normal; };
+  const off    = key => { const d = diffOf(key); return d && d.kind === "shift" ? [d.dx, d.dy] : [0, 0]; };
 
-  /* drifting harbour mist bands */
-  for (let i = 0; i < 3; i++) {
-    const y = 296 + i * 22, off = Math.sin(t * 0.16 + i * 2.1) * 26;
-    const g = c.createLinearGradient(0, y - 12, 0, y + 12);
-    g.addColorStop(0, "rgba(255,244,224,0)");
-    g.addColorStop(0.5, "rgba(255,244,224," + (0.05 + level.glow * 0.035) + ")");
-    g.addColorStop(1, "rgba(255,244,224,0)");
-    c.fillStyle = g;
-    c.fillRect(-40 + off, y - 12, W + 80, 24);
-  }
+  const rect = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  const circ = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+  const ell  = (x, y, rx, ry, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); };
+  const poly = (pts, c) => { ctx.fillStyle = c; ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.closePath(); ctx.fill(); };
+  const glow = (x, y, r, c, a) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, c); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+  };
 
-  if (name.indexOf("Rainy") >= 0) {
-    /* slanted rain + splash rings on the dock */
-    const rrnd = mulberry(20261215);
-    c.strokeStyle = "rgba(220,234,248,0.4)"; c.lineWidth = 1.3; c.lineCap = "round";
-    c.beginPath();
-    for (let i = 0; i < 150; i++) {
-      const bx = rrnd() * (W + 120) - 60, by = rrnd() * H;
-      const fall = (by + t * 340) % (H + 30) - 15;
-      c.moveTo(bx + fall * 0.14, fall);
-      c.lineTo(bx + fall * 0.14 - 3.4, fall + 13);
+  /* ---- sky ---- */
+  const sky = ctx.createLinearGradient(0, 0, 0, 340);
+  sky.addColorStop(0, lv.sky[0]); sky.addColorStop(0.45, lv.sky[1]);
+  sky.addColorStop(0.78, lv.sky[2]); sky.addColorStop(1, lv.sky[3]);
+  rect(0, 0, W, 345, sky);
+
+  if (lv.stars > 0){
+    for (let i = 0; i < 130 * lv.stars; i++){
+      const x = R() * W, y = R() * 240, r = R() * 1.5 + 0.4;
+      ctx.globalAlpha = 0.35 + R() * 0.65;
+      circ(x, y, r, "#ffffff");
     }
-    c.stroke();
-    const sr = mulberry(555);
-    c.strokeStyle = "rgba(220,234,248,0.5)"; c.lineWidth = 1.2;
-    for (let i = 0; i < 22; i++) {
-      const x = sr() * W, y = 416 + sr() * 56;
-      const ph = (t * 1.7 + sr()) % 1;
-      c.save(); c.globalAlpha = 0.55 * (1 - ph);
-      c.beginPath(); c.ellipse(x, y, 2 + ph * 9, 1 + ph * 3, 0, 0, Math.PI * 2); c.stroke();
-      c.restore();
-    }
-    /* wet sheen on the planks */
-    const sheen = c.createLinearGradient(0, 408, 0, 480);
-    sheen.addColorStop(0, "rgba(200,220,240,0.16)");
-    sheen.addColorStop(1, "rgba(200,220,240,0)");
-    c.fillStyle = sheen; c.fillRect(0, 408, W, 72);
+    ctx.globalAlpha = 1;
   }
 
-  if (name.indexOf("Midnight") >= 0) {
-    /* three fireworks on a slow staggered cycle */
-    const bursts = [
-      { x: 150, y: 96, col: "#ff5f7e", ph: 0 },
-      { x: 372, y: 66, col: "#6ee7e0", ph: 0.38 },
-      { x: 548, y: 158, col: "#ffd98a", ph: 0.71 },
-    ];
-    for (const b of bursts) {
-      const u = (t / 4.6 + b.ph) % 1;
-      if (u > 0.62) continue;
-      const rad = 8 + u * 74, fade = 1 - u / 0.62;
-      glowDot(c, b.x, b.y, rad * 1.15, b.col, 0.16 * fade);
-      for (let i = 0; i < 26; i++) {
-        const a = (i / 26) * Math.PI * 2 + b.ph * 7;
-        const droop = u * u * 22;
-        const x1 = b.x + Math.cos(a) * rad * 0.72, y1 = b.y + Math.sin(a) * rad * 0.72 + droop * 0.6;
-        const x2 = b.x + Math.cos(a) * rad, y2 = b.y + Math.sin(a) * rad + droop;
-        c.save();
-        c.globalAlpha = fade * 0.95;
-        c.strokeStyle = b.col; c.lineWidth = 2.2; c.lineCap = "round";
-        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-        c.fillStyle = "#ffffff"; circ(c, x2, y2, 1.7); c.fill();
-        c.restore();
+  /* clouds: layered soft ellipses */
+  const cloud = (x, y, s, c, a) => {
+    ctx.save(); ctx.globalAlpha = a;
+    ell(x, y, 52 * s, 15 * s, c); ell(x - 34 * s, y + 5 * s, 36 * s, 12 * s, c);
+    ell(x + 38 * s, y + 6 * s, 40 * s, 12 * s, c); ell(x + 4 * s, y - 9 * s, 34 * s, 13 * s, c);
+    ctx.restore();
+  };
+  cloud(215, 66, 1.0, lv.sky[1], 0.55);
+  cloud(455, 44, 0.8, lv.sky[1], 0.45);
+  cloud(560, 118, 0.9, lv.sky[2], 0.35);
+  cloud(60, 140, 0.7, lv.sky[2], 0.30);
+
+  /* ---- sun / moon ---- */
+  if (!gone("moon")){
+    const bx = 112, by = 82;
+    glow(bx, by, 86, lv.bodyCol, 0.55);
+    circ(bx, by, 30, col("moon", lv.bodyCol));
+    if (lv.body === "moon"){
+      circ(bx - 10, by - 6, 6, "rgba(160,150,130,.45)");
+      circ(bx + 9, by + 10, 4.5, "rgba(160,150,130,.4)");
+      circ(bx + 14, by - 12, 3.5, "rgba(160,150,130,.35)");
+      circ(bx + 17, by - 9, 26, lv.sky[1]);           // crescent bite
+      ctx.globalAlpha = 0.25; circ(bx + 17, by - 9, 26, lv.sky[0]); ctx.globalAlpha = 1;
+    } else {
+      circ(bx, by, 24, "rgba(255,255,255,.55)");
+    }
+  } else {
+    cloud(112, 82, 1.15, lv.sky[1], 0.9);
+  }
+
+  /* fireworks (festival) */
+  if (lv.decor === "festival"){
+    const burst = (x, y, c1, c2) => {
+      for (let i = 0; i < 26; i++){
+        const a = (i / 26) * Math.PI * 2, len = 30 + (i % 3) * 9;
+        ctx.strokeStyle = i % 2 ? c1 : c2; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8);
+        ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+        ctx.stroke();
+        circ(x + Math.cos(a) * (len + 4), y + Math.sin(a) * (len + 4), 2.2, c2);
       }
-    }
+      glow(x, y, 52, c1, 0.35);
+    };
+    if (!gone("firework")) burst(212, 92, "#ff5d73", "#ffd166");
+    burst(468, 66, "#3ddc97", "#a8dadc");
   }
 
-  if (name.indexOf("Night Market") >= 0 || name.indexOf("Dusk") >= 0) {
-    /* fireflies / drifting embers over the dock */
-    const fr = mulberry(9090);
-    for (let i = 0; i < 22; i++) {
-      const bx = fr() * W, by = 330 + fr() * 120, sp = 0.4 + fr() * 0.8, ph = fr() * 9;
-      const x = bx + Math.sin(t * sp + ph) * 16;
-      const y = by + Math.cos(t * sp * 0.8 + ph * 1.7) * 9;
-      const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.9 + ph * 3));
-      glowDot(c, x, y, 9, "#ffd98a", 0.5 * tw * level.glow);
-      c.save(); c.globalAlpha = tw; c.fillStyle = "#ffeec2";
-      circ(c, x, y, 1.7); c.fill(); c.restore();
-    }
-  }
-
-  if (name.indexOf("Morning") >= 0) {
-    /* low sun rays + a few distant sails on the horizon */
-    c.save(); c.globalAlpha = 0.1; c.fillStyle = "#fff3cf";
-    for (let i = 0; i < 5; i++) {
-      const a = 2.45 + i * 0.34;
-      poly(c, [[502, 92],
-        [502 + Math.cos(a) * 560, 92 + Math.sin(a) * 560],
-        [502 + Math.cos(a + 0.1) * 560, 92 + Math.sin(a + 0.1) * 560]]);
-      c.fill();
-    }
-    c.restore();
-    c.fillStyle = "rgba(70,90,105,0.55)";
-    for (const [x, s] of [[86, 1], [596, 0.8]]) {
-      poly(c, [[x, 322], [x, 322 - 26 * s], [x + 15 * s, 322]]); c.fill();
-      c.fillRect(x - 11 * s, 322, 30 * s, 3.4 * s);
-    }
-  }
-
-  /* foreground silhouettes: grass tufts + a hanging rope in the corners */
-  c.strokeStyle = "rgba(10,6,16,0.85)"; c.lineCap = "round";
-  const gr2 = mulberry(2468);
-  for (let i = 0; i < 46; i++) {
-    const side = i < 23 ? gr2() * 92 : W - gr2() * 92;
-    const hgt = 12 + gr2() * 26, lean = (gr2() - 0.5) * 13;
-    c.lineWidth = 2 + gr2() * 1.6;
-    c.beginPath(); c.moveTo(side, 482);
-    c.quadraticCurveTo(side + lean * 0.4, 482 - hgt * 0.6, side + lean, 482 - hgt);
-    c.stroke();
-  }
-  c.strokeStyle = "rgba(24,16,10,0.8)"; c.lineWidth = 3.4;
-  c.beginPath(); c.moveTo(-6, 6); c.quadraticCurveTo(64, 44, 138, 2); c.stroke();
-  c.beginPath(); c.moveTo(502, -4); c.quadraticCurveTo(584, 38, 646, 8); c.stroke();
-}
-
-/* ---------- the harbour scene (painted twice, B carries the changes) ---------- */
-function drawScene(c, level, variant, t) {
-  const alt = (id) => variant === "B" && level.diffs.includes(id);
-  const rnd = mulberry(1234567); // same seed both pictures: identical texture
-
-  /* sky */
-  c.fillStyle = vgrad(c, 0, 0, 0, 330, [[0, level.sky[0]], [0.55, level.sky[1]], [1, level.sky[2]]]);
-  c.fillRect(0, 0, W, 330);
-
-  /* stars */
-  if (level.stars > 0) {
-    for (let i = 0; i < 130; i++) {
-      const x = rnd() * W, y = rnd() * 240, r = rnd() * 1.5 + 0.4;
-      c.globalAlpha = level.stars * (0.35 + rnd() * 0.65);
-      c.fillStyle = "#ffffff"; circ(c, x, y, r); c.fill();
-    }
-    c.globalAlpha = 1;
-  } else { for (let i = 0; i < 130; i++) { rnd(); rnd(); rnd(); rnd(); } }
-
-  /* sun / moon */
-  glowDot(c, 502, 92, 130, level.sun, 0.5 * level.glow);
-  circ(c, 502, 92, 34); c.fillStyle = level.sun; c.fill();
-  circ(c, 502, 92, 27); c.fillStyle = level.sunCore; c.fill();
-  if (alt("sun")) { // crescent: bite taken out of the disc
-    c.save(); c.globalCompositeOperation = "destination-out";
-    circ(c, 520, 80, 28); c.fill(); c.restore();
-    c.save(); c.globalAlpha = 0.92; c.fillStyle = level.sky[1];
-    circ(c, 520, 80, 28); c.fill(); c.restore();
-    circ(c, 488, 104, 3); c.fillStyle = "rgba(120,110,140,.5)"; c.fill();
-    circ(c, 480, 88, 2.2); c.fill();
-  }
-
-  /* clouds */
-  c.fillStyle = "rgba(255,255,255,0.16)";
-  for (const [x, y, s] of [[120, 70, 1], [300, 44, 0.8], [430, 128, 0.7], [590, 52, 0.9], [210, 128, 0.6]]) {
-    for (const [dx, dy, r] of [[0, 0, 26], [26, 4, 20], [-26, 5, 18], [8, -9, 18]]) {
-      c.beginPath(); c.ellipse(x + dx * s, y + dy * s, r * s * 1.5, r * s * 0.55, 0, 0, Math.PI * 2); c.fill();
-    }
-  }
-
-  /* gulls */
-  const bird = (x, y, s, flap) => {
-    c.strokeStyle = "rgba(20,16,34,0.75)"; c.lineWidth = 2.4; c.lineCap = "round";
-    c.beginPath();
-    c.moveTo(x - 13 * s, y + flap); c.quadraticCurveTo(x - 5 * s, y - 6 * s, x, y);
-    c.quadraticCurveTo(x + 5 * s, y - 6 * s, x + 13 * s, y + flap);
-    c.stroke();
+  /* birds */
+  const bird = (x, y, s, c) => {
+    ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - 9 * s, y); ctx.quadraticCurveTo(x - 3 * s, y - 6 * s, x, y);
+    ctx.quadraticCurveTo(x + 3 * s, y - 6 * s, x + 9 * s, y);
+    ctx.stroke();
   };
-  bird(212, 82, 1, 2); bird(258, 62, 0.8, -2); bird(566, 152, 0.9, 1); bird(96, 168, 0.7, -1);
-  if (alt("bird")) bird(150, 108, 1.05, 0);
-
-  /* lantern strings */
-  const string = (x0, y0, cx, cy, x1, y1, n, skipIdx) => {
-    c.strokeStyle = "rgba(16,10,24,0.65)"; c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); c.stroke();
-    for (let i = 1; i < n; i++) {
-      if (i === skipIdx) continue;
-      const u = i / n, v = 1 - u;
-      const x = v * v * x0 + 2 * v * u * cx + u * u * x1;
-      const y = v * v * y0 + 2 * v * u * cy + u * u * y1;
-      const col = level.lanterns[i % level.lanterns.length];
-      glowDot(c, x, y + 9, 17, col, 0.55 * level.glow);
-      c.strokeStyle = "rgba(16,10,24,0.8)"; c.lineWidth = 1.4;
-      c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 4); c.stroke();
-      c.fillStyle = col;
-      c.beginPath(); c.ellipse(x, y + 10, 6.5, 7.5, 0, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = "rgba(90,40,20,0.45)"; c.lineWidth = 1;
-      c.beginPath(); c.ellipse(x, y + 10, 3.4, 7.5, 0, 0, Math.PI * 2); c.stroke();
-      c.fillStyle = "rgba(255,255,255,0.75)"; circ(c, x - 2, y + 7, 1.8); c.fill();
-    }
+  const flock = (n, seedOff) => {
+    const r2 = rng(lv.seed + seedOff);
+    for (let i = 0; i < n; i++)
+      bird(360 + r2() * 90, 74 + r2() * 44, 0.8 + r2() * 0.7, "rgba(20,18,40,.8)");
   };
-  string(16, 34, 320, 82, 624, 28, 12, alt("lantern") ? 6 : -1);
-  string(-10, 118, 190, 158, 380, 112, 9, -1);
+  if (lv.decor === "ferry"){ if (!gone("birds")) flock(7, 7); }
+  else if (added("birds")) flock(7, 7);
+  else flock(2, 99);
 
-  /* far hills */
-  c.fillStyle = level.hill;
-  c.beginPath(); c.moveTo(0, 300);
-  c.quadraticCurveTo(120, 238, 250, 282); c.quadraticCurveTo(380, 322, 500, 272);
-  c.quadraticCurveTo(580, 244, 640, 278); c.lineTo(640, 330); c.lineTo(0, 330); c.fill();
+  /* ---- distant hills ---- */
+  const ridge = (base, amp, c, seedOff) => {
+    const r2 = rng(lv.seed + seedOff);
+    ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, base);
+    for (let x = 0; x <= W; x += 40)
+      ctx.lineTo(x, base - amp * (0.35 + r2() * 0.85) - Math.sin(x / 130) * amp * 0.3);
+    ctx.lineTo(W, base); ctx.closePath(); ctx.fill();
+  };
+  ridge(338, 88, lv.hill, 31);
+  ridge(342, 52, lv.hill2, 47);
 
-  /* chimney smoke (behind roofs) */
-  if (!alt("smoke")) {
-    for (let i = 0; i < 6; i++) {
-      const x = 218 + i * 5 + Math.sin(t * 0.7 + i) * 2, y = 176 - i * 11, r = 6 + i * 2.6;
-      c.fillStyle = "rgba(240,236,244," + (0.34 - i * 0.04) + ")";
-      circ(c, x, y, r); c.fill();
-    }
-  }
-
-  /* town buildings */
-  const blocks = [
-    [128, 216, 62, 106], [188, 192, 56, 130], [242, 226, 58, 96], [298, 204, 66, 118],
-    [362, 232, 52, 90], [438, 214, 60, 108], [496, 238, 54, 84], [548, 220, 62, 102],
+  /* ---- harbour town skyline ---- */
+  const shoreY = 340;
+  const buildings = [
+    [0, 64, 118], [58, 52, 88], [150, 58, 132], [202, 46, 96], [244, 62, 148],
+    [300, 50, 104], [346, 56, 126], [398, 48, 92], [478, 54, 116], [600, 44, 96],
   ];
-  blocks.forEach(([x, y, w, h], bi) => {
-    c.fillStyle = level.buildings[bi % level.buildings.length];
-    c.fillRect(x, y, w, h);
-    c.fillStyle = "rgba(255,255,255,0.07)"; c.fillRect(x, y, 5, h);
-    c.fillStyle = "rgba(0,0,0,0.22)"; c.fillRect(x + w - 7, y, 7, h);
-    /* roof */
-    c.fillStyle = level.roof;
-    poly(c, [[x - 4, y], [x + w / 2, y - 20], [x + w + 4, y]]); c.fill();
-    /* windows */
-    const wr = mulberry(9000 + bi * 131);
-    for (let wy = y + 14; wy < y + h - 16; wy += 24) {
-      for (let wx = x + 9; wx < x + w - 12; wx += 19) {
-        const lit = wr() > 0.42;
-        c.fillStyle = lit ? "rgba(255,205,110,0.95)" : "rgba(16,20,38,0.55)";
-        rr(c, wx, wy, 10, 14, 2); c.fill();
-        if (lit) glowDot(c, wx + 5, wy + 7, 13, "#ffcd6e", 0.32 * level.glow);
-        c.strokeStyle = "rgba(0,0,0,0.35)"; c.lineWidth = 1;
-        c.beginPath(); c.moveTo(wx + 5, wy); c.lineTo(wx + 5, wy + 14); c.stroke();
-      }
+  const winLit = ["#ffd97a", "#ffb35c", "#fff3c4", "#ffc857"];
+  buildings.forEach(([x, w, h], bi) => {
+    const y = shoreY - h;
+    rect(x, y, w, h, bi % 2 ? lv.townDark : lv.town);
+    poly([[x - 3, y], [x + w / 2, y - 16], [x + w + 3, y]], lv.roof);
+    if (lv.decor === "snow"){
+      ctx.strokeStyle = "rgba(240,246,255,.95)"; ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x - 2, y - 1); ctx.lineTo(x + w / 2, y - 16);
+      ctx.lineTo(x + w + 2, y - 1); ctx.stroke();
+    }
+    rect(x + w - 12, y - 24, 7, 14, lv.roof);                       // chimney
+    const cols = Math.max(2, Math.floor(w / 16)), rows = Math.floor(h / 24);
+    for (let cx = 0; cx < cols; cx++) for (let ry = 0; ry < rows; ry++){
+      const lit = R();
+      const wx = x + 7 + cx * ((w - 14) / Math.max(1, cols - 1 || 1)) - 3;
+      const wy = y + 12 + ry * 23;
+      if (lit > 0.42){
+        rect(wx, wy, 7, 10, winLit[Math.floor(R() * 4)]);
+        ctx.globalAlpha = 0.18; rect(wx - 2, wy - 2, 11, 14, "#ffd97a"); ctx.globalAlpha = 1;
+      } else rect(wx, wy, 7, 10, "rgba(10,14,34,.55)");
     }
   });
-  /* chimney */
-  c.fillStyle = level.roof; c.fillRect(210, 168, 13, 26);
-  c.fillRect(207, 164, 19, 6);
-  /* the one special window */
-  c.fillStyle = alt("window") ? "rgba(14,18,36,0.9)" : "#ffe2a0";
-  rr(c, 244, 228, 12, 16, 2); c.fill();
-  c.strokeStyle = "rgba(0,0,0,0.5)"; c.lineWidth = 1.4; rr(c, 244, 228, 12, 16, 2); c.stroke();
-  if (!alt("window")) glowDot(c, 250, 236, 20, "#ffd98a", 0.6 * level.glow);
-  /* harbour door, framed with a step and a lantern beside it */
-  c.fillStyle = "rgba(0,0,0,0.35)"; c.fillRect(319, 280, 32, 42);
-  c.fillStyle = alt("door") ? "#b83a5e" : "#2e7f86";
-  rr(c, 324, 284, 22, 38, 9); c.fill();
-  c.strokeStyle = "rgba(0,0,0,0.5)"; c.lineWidth = 1.6; rr(c, 324, 284, 22, 38, 9); c.stroke();
-  c.strokeStyle = "rgba(255,255,255,0.28)"; c.lineWidth = 1.4;
-  c.beginPath(); c.moveTo(335, 286); c.lineTo(335, 320); c.stroke();
-  rr(c, 327, 290, 6, 10, 2); c.stroke(); rr(c, 337, 290, 6, 10, 2); c.stroke();
-  c.fillStyle = "#ffd98a"; circ(c, 341, 306, 2.4); c.fill();
-  c.fillStyle = "rgba(0,0,0,0.4)"; c.fillRect(320, 320, 30, 4);
-  glowDot(c, 316, 292, 15, "#ffd98a", 0.55 * level.glow);
-  c.fillStyle = "#ffe9a8"; rr(c, 312, 287, 8, 10, 2); c.fill();
-  c.strokeStyle = "#33241c"; c.lineWidth = 1.3; rr(c, 312, 287, 8, 10, 2); c.stroke();
 
   /* clock tower */
-  c.fillStyle = level.buildings[1]; c.fillRect(384, 150, 42, 172);
-  c.fillStyle = "rgba(0,0,0,0.2)"; c.fillRect(418, 150, 8, 172);
-  c.fillStyle = level.roof;
-  poly(c, [[378, 152], [405, 112], [432, 152]]); c.fill();
-  c.strokeStyle = level.accent; c.lineWidth = 2;
-  c.beginPath(); c.moveTo(405, 112); c.lineTo(405, 98); c.stroke();
-  poly(c, [[405, 98], [419, 102], [405, 107]]); c.fillStyle = "#d95f4b"; c.fill();
-  glowDot(c, 405, 168, 34, "#ffe2a0", 0.4 * level.glow);
-  circ(c, 405, 168, 19); c.fillStyle = "#f7efda"; c.fill();
-  c.lineWidth = 3; c.strokeStyle = "#4c3423"; circ(c, 405, 168, 19); c.stroke();
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    c.fillStyle = "#4c3423";
-    circ(c, 405 + Math.sin(a) * 15, 168 - Math.cos(a) * 15, i % 3 === 0 ? 1.9 : 1.1); c.fill();
+  rect(80, 158, 50, shoreY - 158, lv.town);
+  poly([[74, 160], [105, 118], [136, 160]], lv.roof);
+  circ(105, 112, 5, "#ffc857");
+  if (!gone("clock")){
+    circ(105, 176, 17, col("clock", "#f4ead8"));
+    ctx.strokeStyle = "#2a2140"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(105, 176, 17, 0, 7); ctx.stroke();
+    ctx.lineWidth = 2.6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(105, 176); ctx.lineTo(105, 165);
+    ctx.moveTo(105, 176); ctx.lineTo(113, 180); ctx.stroke();
+    circ(105, 176, 2.4, "#2a2140");
+  } else {
+    circ(105, 176, 17, "rgba(12,16,38,.7)");
   }
-  const hourA = alt("clock") ? (10.15 / 12) * Math.PI * 2 : (6.55 / 12) * Math.PI * 2;
-  const minA = alt("clock") ? (9 / 60) * Math.PI * 2 : (33 / 60) * Math.PI * 2;
-  c.strokeStyle = "#33241c"; c.lineCap = "round";
-  c.lineWidth = 3.4; c.beginPath(); c.moveTo(405, 168);
-  c.lineTo(405 + Math.sin(hourA) * 10, 168 - Math.cos(hourA) * 10); c.stroke();
-  c.lineWidth = 2.2; c.beginPath(); c.moveTo(405, 168);
-  c.lineTo(405 + Math.sin(minA) * 15, 168 - Math.cos(minA) * 15); c.stroke();
-  circ(c, 405, 168, 2.4); c.fillStyle = "#b83a3a"; c.fill();
-  c.fillStyle = "rgba(255,205,110,0.95)"; rr(c, 399, 214, 12, 16, 2); c.fill();
-  rr(c, 399, 252, 12, 16, 2); c.fill();
+  rect(98, 214, 14, 22, "#ffd97a"); rect(98, 252, 14, 22, "rgba(10,14,34,.55)");
+  poly([[94, shoreY], [94, 306], [105, 294], [116, 306], [116, shoreY]], "#241a3d");
 
-  /* lighthouse */
-  const beamOn = !alt("lamp");
-  if (beamOn) {
-    const bg = c.createLinearGradient(70, 140, 330, 96);
-    bg.addColorStop(0, "rgba(255,233,168,0.5)"); bg.addColorStop(1, "rgba(255,233,168,0)");
-    c.fillStyle = bg;
-    poly(c, [[70, 132], [338, 78], [338, 140], [70, 150]]); c.fill();
-  }
-  c.fillStyle = "#241a30";
-  poly(c, [[18, 332], [52, 300], [96, 300], [128, 332]]); c.fill(); // rock
-  for (let i = 0; i < 5; i++) {
-    const y0 = 302 - i * 32, w0 = 40 - i * 3.4;
-    c.fillStyle = i % 2 ? "#e8e0d0" : "#c6503f";
-    poly(c, [[70 - w0 / 2, y0], [70 + w0 / 2, y0], [70 + (w0 - 3.4) / 2, y0 - 32], [70 - (w0 - 3.4) / 2, y0 - 32]]);
-    c.fill();
-    c.fillStyle = "rgba(0,0,0,0.16)";
-    poly(c, [[70 + w0 / 6, y0], [70 + w0 / 2, y0], [70 + (w0 - 3.4) / 2, y0 - 32], [70 + w0 / 6 - 1, y0 - 32]]);
-    c.fill();
-  }
-  c.fillStyle = "#33241c"; c.fillRect(52, 138, 36, 7);          // gallery
-  c.fillRect(58, 118, 24, 21);                                   // lamp room frame
-  c.fillStyle = beamOn ? "#ffe9a8" : "#3a3f52";
-  c.fillRect(61, 121, 18, 15);
-  if (beamOn) glowDot(c, 70, 129, 44, "#ffe9a8", 0.75 * level.glow);
-  c.fillStyle = "#241a30";
-  poly(c, [[54, 119], [70, 102], [86, 119]]); c.fill();          // cap
-  circ(c, 70, 100, 3); c.fill();
-  c.fillStyle = "#33241c"; rr(c, 63, 276, 14, 26, 6); c.fill();  // door
-  c.fillStyle = "rgba(255,205,110,0.95)"; rr(c, 65, 226, 10, 13, 2); c.fill();
+  /* water tower */
+  rect(424, 232, 8, shoreY - 232, lv.roof); rect(448, 232, 8, shoreY - 232, lv.roof);
+  ctx.strokeStyle = lv.roof; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(426, 300); ctx.lineTo(454, 258);
+  ctx.moveTo(454, 300); ctx.lineTo(426, 258); ctx.stroke();
+  ell(440, 208, 27, 24, lv.townDark);
+  poly([[412, 198], [440, 176], [468, 198]], lv.roof);
+  if (!gone("towerwin")){
+    circ(440, 212, 8, col("towerwin", "#ffd97a"));
+    glow(440, 212, 22, "#ffd97a", 0.5);
+  } else circ(440, 212, 8, "rgba(10,14,34,.7)");
 
-  /* water */
-  c.fillStyle = vgrad(c, 0, 322, 0, 92, [[0, level.water[0]], [1, level.water[1]]]);
-  c.fillRect(0, 322, W, 92);
-  /* sun glitter path */
-  const gr = mulberry(4242);
-  for (let i = 0; i < 46; i++) {
-    const y = 326 + gr() * 82, spread = 14 + (y - 322) * 0.85;
-    const x = 502 + (gr() - 0.5) * 2 * spread + Math.sin(t * 1.6 + i * 1.7) * 3;
-    const len = 7 + gr() * 22;
-    c.strokeStyle = "rgba(255,217,138," + (0.16 + gr() * 0.4) * level.glow + ")";
-    c.lineWidth = 2; c.lineCap = "round";
-    c.beginPath(); c.moveTo(x - len / 2, y); c.lineTo(x + len / 2, y); c.stroke();
+  /* ---- lighthouse on the rocks (right) ---- */
+  poly([[520, shoreY + 4], [556, 306], [600, 300], [640, shoreY + 4]], lv.hill2);
+  const lx = 576;
+  poly([[lx - 17, 312], [lx - 11, 178], [lx + 11, 178], [lx + 17, 312]], "#e8e0d0");
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(lx - 17, 312); ctx.lineTo(lx - 11, 178); ctx.lineTo(lx + 11, 178); ctx.lineTo(lx + 17, 312);
+  ctx.closePath(); ctx.clip();
+  rect(lx - 18, 196, 36, 22, "#d64550"); rect(lx - 18, 240, 36, 24, "#d64550");
+  rect(lx - 18, 286, 36, 24, "#d64550");
+  ctx.restore();
+  rect(lx - 14, 164, 28, 16, "#2a2140");
+  circ(lx, 156, 10, "#ffe9a8"); glow(lx, 156, 40, "#ffe9a8", 0.8);
+  poly([[lx - 13, 148], [lx, 132], [lx + 13, 148]], "#2a2140");
+  rect(lx - 5, 262, 10, 16, "#2a2140");
+  if (!gone("beam")){
+    const beamCol = col("beam", "#ffe9a8");
+    const bg = ctx.createLinearGradient(lx, 156, lx - 210, 196);
+    bg.addColorStop(0, beamCol); bg.addColorStop(1, "rgba(255,233,168,0)");
+    ctx.save(); ctx.globalAlpha = 0.34; ctx.fillStyle = bg;
+    poly([[lx - 6, 148], [lx - 215, 168], [lx - 215, 224], [lx - 6, 164]], bg);
+    ctx.restore();
   }
-  /* general ripples */
-  const rp = mulberry(777);
-  for (let i = 0; i < 70; i++) {
-    const x = rp() * W, y = 328 + rp() * 80, len = 8 + rp() * 26;
-    c.strokeStyle = "rgba(255,255,255," + (0.05 + rp() * 0.13) + ")";
-    c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y); c.stroke();
-  }
-  /* building reflections */
-  c.save(); c.globalAlpha = 0.14;
-  blocks.forEach(([x, , w], bi) => {
-    c.fillStyle = level.buildings[bi % level.buildings.length];
-    for (let i = 0; i < 7; i++) c.fillRect(x + 3 + Math.sin(i * 2.1 + bi) * 2, 326 + i * 9, w - 6, 4.5);
-  });
-  c.restore();
 
-  /* boats */
-  const boat = (x, y, s, sailCol, withFlag, hullCol) => {
-    const bob = Math.sin(t * 1.3 + x) * 1.6;
-    y += bob;
-    c.strokeStyle = "#33241c"; c.lineWidth = 3 * s;
-    c.beginPath(); c.moveTo(x, y - 66 * s); c.lineTo(x, y + 2); c.stroke();
-    c.fillStyle = sailCol;
-    poly(c, [[x + 3 * s, y - 62 * s], [x + 3 * s, y - 8 * s], [x + 40 * s, y - 8 * s]]); c.fill();
-    c.fillStyle = "rgba(0,0,0,0.13)";
-    poly(c, [[x + 3 * s, y - 62 * s], [x + 3 * s, y - 8 * s], [x + 17 * s, y - 8 * s]]); c.fill();
-    c.fillStyle = "rgba(255,255,255,0.85)";
-    poly(c, [[x - 3 * s, y - 56 * s], [x - 3 * s, y - 8 * s], [x - 30 * s, y - 8 * s]]); c.fill();
-    if (withFlag) {
-      poly(c, [[x, y - 66 * s], [x + 19 * s, y - 61 * s], [x, y - 55 * s]]);
-      c.fillStyle = "#d95f4b"; c.fill();
-    }
-    c.fillStyle = hullCol;
-    poly(c, [[x - 42 * s, y], [x + 46 * s, y], [x + 34 * s, y + 15 * s], [x - 30 * s, y + 15 * s]]); c.fill();
-    c.fillStyle = "rgba(255,255,255,0.22)"; c.fillRect(x - 42 * s, y, 88 * s, 3.4 * s);
-    c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = 1.6;
-    c.beginPath(); c.ellipse(x + 2 * s, y + 19 * s, 44 * s, 4.5 * s, 0, 0, Math.PI * 2); c.stroke();
-  };
-  boat(205, 372, 1.05, alt("sail") ? level.sailAlt : level.sail, true, "#7a3b2e");
-  boat(458, 384, 0.92, level.sail, !alt("flag"), "#2e5a6a");
-  boat(330, 398, 0.62, "rgba(246,234,210,0.92)", true, "#5a4632");
+  /* ---- sea ---- */
+  const sea = ctx.createLinearGradient(0, shoreY, 0, H);
+  sea.addColorStop(0, lv.sea[0]); sea.addColorStop(0.45, lv.sea[1]); sea.addColorStop(1, lv.sea[2]);
+  rect(0, shoreY, W, H - shoreY, sea);
+  rect(0, shoreY, W, 3, "rgba(255,220,170,.35)");
 
-  /* dock */
-  c.fillStyle = vgrad(c, 0, 408, 0, 72, [[0, level.dockEdge], [0.18, level.dock], [1, "#241812"]]);
-  c.fillRect(0, 408, W, 72);
-  c.fillStyle = "rgba(255,220,170,0.2)"; c.fillRect(0, 408, W, 3);
-  c.strokeStyle = "rgba(0,0,0,0.34)"; c.lineWidth = 2;
-  for (let x = -40; x < W + 60; x += 54) {
-    c.beginPath(); c.moveTo(x, 480); c.lineTo(x + 26, 410); c.stroke();
+  /* glitter path under the sun/moon + window reflections */
+  const rSea = rng(lv.seed + 71);
+  for (let i = 0; i < 90; i++){
+    const y = shoreY + 6 + rSea() * 92;
+    const spread = 14 + (y - shoreY) * 0.55;
+    const x = 112 + (rSea() - 0.5) * 2 * spread;
+    const wdt = 6 + rSea() * 22 * (0.4 + (y - shoreY) / 110);
+    ctx.globalAlpha = 0.14 + rSea() * 0.4;
+    rect(x - wdt / 2, y, wdt, 2.2, lv.bodyCol);
   }
-  c.strokeStyle = "rgba(0,0,0,0.22)";
-  for (const y of [428, 450]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  for (let i = 0; i < 70; i++){
+    const x = rSea() * W, y = shoreY + 5 + rSea() * 100;
+    ctx.globalAlpha = 0.08 + rSea() * 0.22;
+    rect(x, y, 5 + rSea() * 16, 1.8, "#ffd97a");
+  }
+  ctx.globalAlpha = 1;
+  /* gentle ripple arcs, phase from t so the water shimmers */
+  ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 1.6;
+  for (let i = 0; i < 26; i++){
+    const x = ((i * 97 + Math.sin(t * 0.7 + i) * 7) % W + W) % W;
+    const y = shoreY + 14 + (i * 37) % 96;
+    ctx.beginPath(); ctx.arc(x, y, 9 + (i % 4) * 4, 0.25, Math.PI - 0.25); ctx.stroke();
+  }
+
+  /* ---- sailboat (centre) ---- */
+  const boatBob = Math.sin(t * 1.1) * 2;
+  ctx.save(); ctx.translate(0, boatBob);
+  ell(302, 384, 74, 9, "rgba(8,10,28,.4)");                        // hull shadow/reflection
+  ctx.strokeStyle = "#3a2a20"; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(318, 368); ctx.lineTo(318, 232); ctx.stroke();   // mast
+  /* big sail (the recolorable one) */
+  const sailC = col("sail", "#f7ead2");
+  poly([[314, 244], [314, 360], [238, 360]], sailC);
+  ctx.strokeStyle = "rgba(90,60,40,.35)"; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(314, 282); ctx.lineTo(288, 360);
+  ctx.moveTo(314, 318); ctx.lineTo(262, 360); ctx.stroke();
+  /* small sail — hidden on Dawn Ferry's altered panel */
+  if (!(lv.decor === "ferry" && gone("sail"))){
+    poly([[324, 256], [324, 360], [386, 360]], "#e8d9bd");
+    ctx.beginPath(); ctx.moveTo(324, 300); ctx.lineTo(356, 360); ctx.stroke();
+  }
+  /* flag(s) */
+  const flag = (y, c) => poly([[318, y], [346, y + 7], [318, y + 14]], c);
+  if (!gone("flag")) flag(232, col("flag", "#e4572e"));
+  if (added("flag")) flag(252, "#3ddc97");
+  /* hull */
+  poly([[232, 362], [396, 362], [372, 388], [258, 388]], "#8a4b2d");
+  poly([[232, 362], [396, 362], [390, 372], [240, 372]], "#a85f38");
+  rect(292, 348, 44, 14, "#6e3b22");
+  circ(306, 355, 4, "#ffd97a"); circ(322, 355, 4, "#ffd97a");
+  ctx.restore();
+
+  /* ---- fishing boat (right of centre) ---- */
+  if (!gone("hull")){
+    const [hx, hy] = off("hull");
+    ctx.save(); ctx.translate(hx, hy + Math.sin(t * 1.3 + 2) * 1.6);
+    ell(432, 414, 56, 7, "rgba(8,10,28,.4)");
+    poly([[382, 392], [484, 392], [466, 414], [400, 414]], col("hull", "#2a9d8f"));
+    poly([[382, 392], [484, 392], [478, 400], [390, 400]], "rgba(255,255,255,.28)");
+    rect(424, 366, 34, 26, "#e8e0d0");
+    poly([[420, 366], [441, 352], [462, 366]], "#264653");
+    rect(432, 372, 11, 11, "#ffd97a");
+    ctx.strokeStyle = "#3a2a20"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(398, 392); ctx.lineTo(398, 350); ctx.stroke();
+    circ(398, 346, 5, "#ffe9a8"); glow(398, 346, 20, "#ffe9a8", 0.7);
+    ctx.restore();
+  }
+
+  /* ---- foreground dock ---- */
+  const dockY = 428;
+  rect(0, dockY, W, H - dockY, lv.dock);
+  rect(0, dockY, W, 7, lv.dockTop);
+  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2;
+  for (let x = 26; x < W; x += 52){
+    ctx.beginPath(); ctx.moveTo(x, dockY + 7); ctx.lineTo(x - 8, H); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(0, dockY + 30); ctx.lineTo(W, dockY + 30); ctx.stroke();
   /* mooring posts + rope */
-  for (const x of [196, 452]) {
-    c.fillStyle = "#33241c"; rr(c, x, 398, 9, 26, 3); c.fill();
-    c.fillStyle = "#57402c"; circ(c, x + 4.5, 399, 5); c.fill();
-  }
-  c.strokeStyle = "rgba(220,196,150,0.75)"; c.lineWidth = 2;
-  c.beginPath(); c.moveTo(200, 404); c.quadraticCurveTo(326, 424, 456, 404); c.stroke();
-
-  /* lamp posts */
-  const lampPost = (x, y) => {
-    glowDot(c, x, y - 52, 40, "#ffd98a", 0.6 * level.glow);
-    c.strokeStyle = "#241a30"; c.lineWidth = 4; c.lineCap = "round";
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 46); c.stroke();
-    c.fillStyle = "#241a30"; poly(c, [[x - 9, y - 58], [x + 9, y - 58], [x, y - 70]]); c.fill();
-    c.fillStyle = "#ffe9a8"; rr(c, x - 6, y - 58, 12, 13, 3); c.fill();
-    c.strokeStyle = "#241a30"; c.lineWidth = 1.6; rr(c, x - 6, y - 58, 12, 13, 3); c.stroke();
-  };
-  lampPost(118, 452); lampPost(486, 448);
-
-  /* signpost */
-  c.fillStyle = "#4c3423"; c.fillRect(148, 396, 7, 62);
-  circ(c, 151.5, 394, 5); c.fillStyle = "#6b4a2e"; c.fill();
-  const dir = alt("sign") ? -1 : 1;
-  c.fillStyle = alt("sign") ? "#2e7f86" : "#a8642e";
-  poly(c, [[152, 402], [152 + dir * 40, 402], [152 + dir * 52, 410], [152 + dir * 40, 418], [152, 418]]);
-  c.fill();
-  c.fillStyle = "rgba(255,246,224,0.92)";
-  c.font = "bold 10px Georgia, serif"; c.textAlign = "center";
-  c.fillText("PIER", 152 + dir * 20, 414);
-  c.fillStyle = "#7a5636";
-  poly(c, [[152, 424], [152 - dir * 34, 424], [152 - dir * 44, 431], [152 - dir * 34, 438], [152, 438]]);
-  c.fill();
-  c.fillStyle = "rgba(255,246,224,0.85)"; c.font = "bold 9px Georgia, serif";
-  c.fillText("CAFÉ", 152 - dir * 17, 434);
-
-  /* crates */
-  const crate = (x, y, s, col) => {
-    c.fillStyle = col; rr(c, x, y, s, s, 3); c.fill();
-    c.strokeStyle = "rgba(40,24,12,0.65)"; c.lineWidth = 2.4; rr(c, x, y, s, s, 3); c.stroke();
-    c.beginPath();
-    c.moveTo(x, y); c.lineTo(x + s, y + s); c.moveTo(x + s, y); c.lineTo(x, y + s);
-    c.strokeStyle = "rgba(40,24,12,0.4)"; c.lineWidth = 2; c.stroke();
-  };
-  crate(26, 428, 44, "#8a6540"); crate(74, 436, 38, "#77552f"); crate(40, 392, 36, "#96703f");
-  if (alt("crates")) crate(78, 398, 36, "#a87c46");
-
-  /* barrels */
-  const barrel = (x, y) => {
-    c.fillStyle = "#6b4a2e";
-    c.beginPath(); c.ellipse(x, y, 15, 21, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "rgba(255,255,255,0.1)";
-    c.beginPath(); c.ellipse(x - 5, y, 5, 19, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = "#33241c"; c.lineWidth = 2.6;
-    for (const dy of [-12, 0, 12]) {
-      c.beginPath(); c.ellipse(x, y + dy, 14.4, 4.6, 0, 0.15, Math.PI - 0.15); c.stroke();
-    }
-    c.fillStyle = "#8a6540"; c.beginPath(); c.ellipse(x, y - 20, 12, 4, 0, 0, Math.PI * 2); c.fill();
-  };
-  barrel(404, 452);
-  if (!alt("barrel")) barrel(368, 448);
-
-  /* flower pots */
-  const pot = (x, y) => {
-    c.fillStyle = "#a85438";
-    poly(c, [[x - 11, y], [x + 11, y], [x + 8, y + 16], [x - 8, y + 16]]); c.fill();
-    c.fillRect(x - 12, y - 4, 24, 6);
-    c.strokeStyle = "#3f7a4a"; c.lineWidth = 2;
-    for (const dx of [-7, 0, 7]) { c.beginPath(); c.moveTo(x, y - 3); c.lineTo(x + dx, y - 14); c.stroke(); }
-    for (const [dx, dy, col] of [[-8, -16, "#f28bb4"], [0, -20, "#ffd98a"], [8, -15, "#ff7e5f"], [-3, -12, "#ff5f7e"]]) {
-      c.fillStyle = col;
-      for (let p = 0; p < 5; p++) {
-        const a = (p / 5) * Math.PI * 2;
-        circ(c, x + dx + Math.cos(a) * 3.4, y + dy + Math.sin(a) * 3.4, 3); c.fill();
-      }
-      c.fillStyle = "#fff3cf"; circ(c, x + dx, y + dy, 2); c.fill();
-    }
-  };
-  pot(238, 456);
-  if (alt("flower")) pot(438, 450);
-
-  /* market stall */
-  c.fillStyle = "#4c3423"; c.fillRect(496, 416, 104, 8);            // counter top
-  c.fillStyle = "#3a281a"; c.fillRect(500, 424, 96, 40);
-  c.strokeStyle = "rgba(0,0,0,0.4)"; c.lineWidth = 2;
-  for (let x = 516; x < 596; x += 20) { c.beginPath(); c.moveTo(x, 426); c.lineTo(x, 462); c.stroke(); }
-  c.fillStyle = "#33241c"; c.fillRect(498, 372, 6, 46); c.fillRect(592, 372, 6, 46);
-  /* jars and fruit on the counter */
-  const jarCols = ["#e8a13c", "#b83a5e", "#4d9a8a", "#f2b544", "#7a9cc4"];
-  jarCols.forEach((col, i) => {
-    const x = 514 + i * 19;
-    c.fillStyle = col; rr(c, x, 398, 13, 18, 4); c.fill();
-    c.fillStyle = "rgba(255,255,255,0.4)"; rr(c, x + 2, 400, 4, 12, 2); c.fill();
-    c.fillStyle = "#33241c"; c.fillRect(x + 1, 394, 11, 5);
+  [140, 330, 520].forEach(x => {
+    rect(x - 5, dockY - 16, 10, 26, "#3a2a20");
+    ell(x, dockY - 16, 7, 3.5, "#54402c");
   });
-  glowDot(c, 548, 398, 56, "#ffcf6e", 0.4 * level.glow);
-  /* awning */
-  const awn = alt("awning") ? level.awningAlt : level.awning;
-  for (let i = 0; i < 7; i++) {
-    c.fillStyle = i % 2 ? "#f6ead2" : awn;
-    const x0 = 488 + i * 17.5;
-    poly(c, [[x0, 378], [x0 + 17.5, 378], [x0 + 20, 398], [x0 - 2.5, 398]]); c.fill();
-    c.beginPath(); c.arc(x0 + 8.75, 398, 8.75, 0, Math.PI); c.fill();
-  }
-  c.fillStyle = "rgba(0,0,0,0.18)"; c.fillRect(486, 376, 126, 5);
 
-  /* the pier cat */
-  if (!alt("cat")) {
-    const x = 282, y = 452;
-    c.fillStyle = "rgba(0,0,0,0.3)";
-    c.beginPath(); c.ellipse(x + 2, y + 8, 24, 5, 0, 0, Math.PI * 2); c.fill();
-    /* a ginger tabby, rim-lit by the dock lamps so she reads at a glance */
-    glowDot(c, x, y - 16, 40, "#ffb84d", 0.22 * level.glow);
-    c.strokeStyle = "#b45f2e"; c.lineWidth = 6.5; c.lineCap = "round";
-    c.beginPath(); c.moveTo(x + 14, y + 4);
-    c.quadraticCurveTo(x + 34, y + 2, x + 32, y - 18 + Math.sin(t * 2.2) * 2); c.stroke();
-    c.strokeStyle = "#7a3b1d"; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(x + 27, y - 4); c.lineTo(x + 33, y - 8); c.stroke();
-    c.fillStyle = "#c96f36";
-    c.beginPath(); c.ellipse(x, y - 6, 17, 15, 0, 0, Math.PI * 2); c.fill();   // body
-    c.fillStyle = "#e8a05c";
-    c.beginPath(); c.ellipse(x - 3, y - 2, 9, 10, 0, 0, Math.PI * 2); c.fill(); // chest
-    c.fillStyle = "#c96f36";
-    circ(c, x - 4, y - 26, 11); c.fill();                                       // head
-    poly(c, [[x - 14, y - 32], [x - 12, y - 44], [x - 4, y - 35]]); c.fill();   // ears
-    poly(c, [[x + 1, y - 36], [x + 7, y - 45], [x + 8, y - 32]]); c.fill();
-    c.strokeStyle = "#8a4a24"; c.lineWidth = 2;                                 // tabby stripes
-    for (const dx of [-9, -4, 1]) {
-      c.beginPath(); c.moveTo(x + dx, y - 36); c.lineTo(x + dx, y - 31); c.stroke();
-    }
-    for (const dy of [-13, -7]) {
-      c.beginPath(); c.moveTo(x + 7, y + dy); c.lineTo(x + 15, y + dy + 2); c.stroke();
-    }
-    c.fillStyle = "#f2a7bb";
-    poly(c, [[x - 11.5, y - 34], [x - 10.8, y - 40], [x - 6, y - 35]]); c.fill();
-    poly(c, [[x + 3.4, y - 35], [x + 6, y - 41], [x + 6.6, y - 33]]); c.fill();
-    c.fillStyle = "#2c1c10";                                                    // eyes + nose
-    circ(c, x - 8, y - 27, 1.9); c.fill(); circ(c, x + 1, y - 27, 1.9); c.fill();
-    c.fillStyle = "#b84a5e"; poly(c, [[x - 5.4, y - 22.6], [x - 1.8, y - 22.6], [x - 3.6, y - 20.4]]); c.fill();
-    c.strokeStyle = "rgba(255,246,224,0.75)"; c.lineWidth = 1.1;               // whiskers
-    for (const s of [-1, 1]) for (const dy of [-1.6, 1.2]) {
-      c.beginPath(); c.moveTo(x - 3.6 + s * 3, y - 21 + dy * 0.4);
-      c.lineTo(x - 3.6 + s * 13, y - 21 + dy); c.stroke();
-    }
-    c.strokeStyle = "#b45f2e"; c.lineWidth = 5.5;
-    c.beginPath(); c.moveTo(x - 10, y + 2); c.lineTo(x - 12, y + 9); c.stroke();
-    c.beginPath(); c.moveTo(x + 4, y + 2); c.lineTo(x + 5, y + 9); c.stroke();
-    c.strokeStyle = "#2e7f86"; c.lineWidth = 3.6;
-    c.beginPath(); c.arc(x - 4, y - 19, 8.5, 0.25, Math.PI - 0.25); c.stroke(); // collar
-    c.fillStyle = "#ffd98a"; circ(c, x - 4, y - 11, 2.6); c.fill();             // bell
+  /* rowing boat tied at the dock */
+  {
+    const [rx, ry] = off("rowboat");
+    ctx.save(); ctx.translate(rx, ry);
+    ell(252, 462, 62, 7, "rgba(8,10,28,.45)");
+    poly([[196, 438], [310, 438], [288, 460], [218, 460]], col("rowboat", "#b5651d"));
+    poly([[196, 438], [310, 438], [302, 447], [206, 447]], "rgba(255,255,255,.25)");
+    rect(236, 430, 34, 8, "#7a4a26");
+    ctx.strokeStyle = "#7a4a26"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(268, 436); ctx.lineTo(312, 420); ctx.stroke();
+    ell(316, 419, 9, 4, "#96602f");
+    ctx.restore();
   }
 
-  drawAtmosphere(c, level, t);
+  /* ---- market stalls ---- */
+  const stall = (x, key, awnCol, goods) => {
+    rect(x + 6, 396, 8, 52, "#3a2a20"); rect(x + 96, 396, 8, 52, "#3a2a20");
+    rect(x, 414, 110, 34, "#5d4030");
+    rect(x, 414, 110, 7, "#7a5540");
+    const r3 = rng(lv.seed + x);
+    for (let i = 0; i < 14; i++){
+      const gx = x + 10 + (i % 7) * 14, gy = 406 - Math.floor(i / 7) * 11;
+      circ(gx, gy, 6.5, goods[i % goods.length]);
+      circ(gx - 2, gy - 2, 2, "rgba(255,255,255,.5)");
+    }
+    if (!gone(key)){
+      const c1 = col(key, awnCol);
+      for (let i = 0; i < 6; i++){
+        const ax = x - 6 + i * 20;
+        poly([[ax, 396], [ax + 10, 368], [ax + 30, 368], [ax + 20, 396]],
+             i % 2 ? "#f4ead8" : c1);
+        ctx.beginPath(); ctx.arc(ax + 10, 396, 10, 0, Math.PI); ctx.fillStyle = i % 2 ? "#f4ead8" : c1; ctx.fill();
+      }
+      rect(x - 6, 364, 122, 6, "#3a2a20");
+    }
+    circ(x + 55, 388, 5, "#ffe9a8"); glow(x + 55, 388, 26, "#ffe9a8", 0.55);
+  };
+  stall(18, "awning", "#e4572e", ["#ffb35c", "#e4572e", "#ffd166", "#90be6d"]);
+  if (!gone("stallR")) stall(512, "stallR", "#4361ee", ["#f72585", "#ffd166", "#4cc9f0", "#f4ead8"]);
+  else { rect(518, 414, 110, 34, "#46352c"); rect(518, 414, 110, 7, "#5d4638"); }
 
-  /* soft vignette */
-  const vg = c.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95);
-  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(8,4,16,0.34)");
-  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  /* ---- lamp posts ---- */
+  const lamp = (x, key) => {
+    rect(x - 3, 338, 6, 112, "#241a30");
+    poly([[x - 12, 450], [x + 12, 450], [x + 6, 432], [x - 6, 432]], "#241a30");
+    ctx.strokeStyle = "#241a30"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x, 342); ctx.quadraticCurveTo(x, 322, x + (x < 320 ? 16 : -16), 324); ctx.stroke();
+    const hx = x + (x < 320 ? 18 : -18);
+    if (!gone(key)){
+      const c = col(key, "#ffe9a8");
+      glow(hx, 332, 44, c, 0.75);
+      circ(hx, 332, 10, c); circ(hx, 332, 5.5, "#fffbe8");
+    } else circ(hx, 332, 10, "rgba(20,22,44,.85)");
+    poly([[hx - 12, 324], [hx, 312], [hx + 12, 324]], "#241a30");
+    return hx;
+  };
+  lamp(158, "lampL");    // lantern head lands at ~(176,332)
+  lamp(496, "lampR");    // lantern head lands at ~(478,332)
+
+  /* ---- festoon string lights between tall poles ---- */
+  rect(14, 58, 7, 392, "#241a30"); rect(619, 58, 7, 392, "#241a30");
+  circ(17, 54, 6, "#ffc857"); circ(622, 54, 6, "#ffc857");
+  const bulbCols = ["#ffd166", "#ff8fa3", "#8ecae6", "#95d5b2", "#f4a261"];
+  const festoon = (x0, y0, x1, y1, sag, n, seedOff, main) => {
+    ctx.strokeStyle = "rgba(16,14,34,.85)"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + sag, x1, y1); ctx.stroke();
+    for (let i = 1; i < n; i++){
+      const u = i / n;
+      const x = lerp(lerp(x0, (x0 + x1) / 2, u), lerp((x0 + x1) / 2, x1, u), u);
+      const y = lerp(lerp(y0, Math.max(y0, y1) + sag, u), lerp(Math.max(y0, y1) + sag, y1, u), u);
+      const isMid = main && i === Math.floor(n / 2);
+      if (isMid && gone("bulb")) continue;
+      let c = bulbCols[(i + seedOff) % bulbCols.length];
+      if (isMid) c = col("bulb", c);
+      rect(x - 1.5, y, 3, 6, "#241a30");
+      glow(x, y + 11, 17, c, 0.65);
+      circ(x, y + 11, 5.6, c); circ(x - 1.6, y + 9, 1.8, "rgba(255,255,255,.85)");
+    }
+    if (main && added("bulb")){
+      const x = (x0 + x1) / 2 + 20, y = Math.max(y0, y1) + sag * 0.46;
+      rect(x - 1.5, y, 3, 6, "#241a30");
+      glow(x, y + 11, 17, "#ffd166", 0.65);
+      circ(x, y + 11, 5.6, "#ffd166");
+    }
+  };
+  festoon(17, 62, 622, 62, 86, 15, 0, true);          // middle bulb near (320,104)
+  if (lv.decor === "festival" || lv.decor === "market"){
+    festoon(17, 150, 320, 128, 54, 9, 2, false);
+    festoon(320, 128, 622, 150, 54, 9, 4, false);
+  }
+
+  /* bunting across the dock (festival / market) */
+  if (lv.decor === "festival" || lv.decor === "market"){
+    const cols = ["#ff5d73", "#ffd166", "#3ddc97", "#4cc9f0", "#f72585"];
+    ctx.strokeStyle = "rgba(16,14,34,.8)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(158, 356);
+    ctx.quadraticCurveTo(320, 392, 496, 356); ctx.stroke();
+    for (let i = 1; i < 12; i++){
+      const u = i / 12;
+      const x = lerp(lerp(158, 320, u), lerp(320, 496, u), u);
+      const y = lerp(lerp(356, 392, u), lerp(392, 356, u), u);
+      poly([[x - 8, y], [x + 8, y], [x, y + 17]], cols[i % cols.length]);
+    }
+  }
+
+  /* ---- hanging harbour sign (left pole) ---- */
+  {
+    const [sx, sy] = off("sign");
+    ctx.save(); ctx.translate(sx, sy);
+    ctx.strokeStyle = "#241a30"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(17, 138); ctx.lineTo(84, 138); ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(26, 138); ctx.lineTo(26, 150);
+    ctx.moveTo(74, 138); ctx.lineTo(74, 150); ctx.stroke();
+    const board = col("sign", "#7a4a26");
+    ctx.fillStyle = board;
+    ctx.beginPath(); ctx.roundRect(14, 150, 72, 40, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,233,184,.8)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(19, 155, 62, 30, 5); ctx.stroke();
+    ctx.fillStyle = "#ffe9b8"; ctx.font = "800 14px Georgia, serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("HARBOR", 50, 171);
+    ctx.restore();
+  }
+
+  /* ---- crates, barrels, cat, anchor, umbrella figure ---- */
+  const crate = (x, y, s) => {
+    rect(x, y, s, s, "#8a5a33");
+    ctx.strokeStyle = "#5d3a1e"; ctx.lineWidth = 3;
+    ctx.strokeRect(x + 2, y + 2, s - 4, s - 4);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s, y + s);
+    ctx.moveTo(x + s, y); ctx.lineTo(x, y + s); ctx.stroke();
+  };
+  crate(150, 424, 40); crate(158, 392, 32);
+  if (added("crate")) crate(30, 420, 42);
+  const barrel = (x, y) => {
+    ell(x, y - 26, 15, 6, "#96602f");
+    ctx.fillStyle = "#7a4a26";
+    ctx.beginPath();
+    ctx.moveTo(x - 15, y - 26); ctx.quadraticCurveTo(x - 19, y - 12, x - 14, y);
+    ctx.lineTo(x + 14, y); ctx.quadraticCurveTo(x + 19, y - 12, x + 15, y - 26);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#3a2a20"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x - 17, y - 18); ctx.lineTo(x + 17, y - 18);
+    ctx.moveTo(x - 16, y - 6); ctx.lineTo(x + 16, y - 6); ctx.stroke();
+  };
+  barrel(566, 466);
+  if (!gone("barrel")) barrel(600, 464);
+  if (added("barrel")) barrel(534, 468);
+
+  /* the harbour cat, sitting on the crates */
+  if (!gone("cat")){
+    const [cx, cy] = off("cat");
+    ctx.save(); ctx.translate(cx, cy);
+    const fur = col("cat", "#23203a");
+    ell(214, 436, 17, 13, fur);                       // body
+    circ(226, 420, 10, fur);                          // head
+    poly([[218, 414], [220, 403], [226, 411]], fur);  // ears
+    poly([[228, 411], [234, 403], [235, 414]], fur);
+    ctx.strokeStyle = fur; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(199, 442);
+    ctx.quadraticCurveTo(184, 438, 188, 420); ctx.stroke();   // tail
+    const eye = fur === "#23203a" ? "#ffd166" : "#33241a";
+    circ(229, 419, 2, eye); circ(222, 419, 2, eye);                   // eyes
+    if (fur !== "#23203a"){                                           // tabby stripes
+      ctx.strokeStyle = "rgba(146,64,14,.65)"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(206, 428); ctx.lineTo(210, 442);
+      ctx.moveTo(216, 426); ctx.lineTo(219, 444);
+      ctx.moveTo(224, 412); ctx.lineTo(226, 418);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* anchor decoration on the centre mooring post */
+  if (!gone("anchor")){
+    const c = col("anchor", "#9aa7c7");
+    ctx.strokeStyle = c; ctx.lineWidth = 4.4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(322, 438, 5, 0, 7); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(322, 443); ctx.lineTo(322, 466);
+    ctx.moveTo(310, 450); ctx.lineTo(334, 450);
+    ctx.moveTo(306, 456); ctx.quadraticCurveTo(308, 470, 322, 470);
+    ctx.quadraticCurveTo(336, 470, 338, 456);
+    ctx.stroke();
+    poly([[300, 452], [310, 452], [305, 462]], c);
+    poly([[334, 452], [344, 452], [339, 462]], c);
+  }
+
+  /* figure with umbrella, watching the boats */
+  {
+    ctx.fillStyle = "#1d1836";
+    circ(368, 428, 7, "#1d1836");                     // head
+    poly([[360, 434], [376, 434], [380, 466], [356, 466]], "#1d1836");  // coat
+    if (!gone("umbrella")){
+      const c = col("umbrella", "#e4572e");
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(368, 424, 30, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.35)";
+      ctx.beginPath(); ctx.arc(368, 424, 30, Math.PI, Math.PI * 1.5); ctx.lineTo(368, 424); ctx.fill();
+      ctx.strokeStyle = "#1d1836"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(368, 394); ctx.lineTo(368, 446); ctx.stroke();
+      circ(368, 392, 3, "#ffd166");
+    }
+  }
+
+  /* rain (Emerald Rain) */
+  if (lv.decor === "rain"){
+    const r4 = rng(lv.seed + 13);
+    ctx.strokeStyle = "rgba(200,240,230,.4)"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+    for (let i = 0; i < 110; i++){
+      const x = r4() * (W + 60) - 30, y = r4() * H;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 15); ctx.stroke();
+    }
+    /* puddle glints on the dock */
+    for (let i = 0; i < 12; i++)
+      ell(r4() * W, dockY + 14 + r4() * 32, 12 + r4() * 20, 3, "rgba(190,240,225,.28)");
+  }
+
+  /* snowfall (Snowy Eve): seeded flakes, drift phase from t */
+  if (lv.decor === "snow"){
+    const r5 = rng(lv.seed + 23);
+    for (let i = 0; i < 170; i++){
+      const fx = (r5() * (W + 40) + Math.sin(t * 0.9 + i * 1.7) * 9 + W) % (W + 40) - 20;
+      const fy = (r5() * H + t * (14 + (i % 5) * 5)) % H;
+      ctx.globalAlpha = 0.35 + r5() * 0.6;
+      circ(fx, fy, 1.2 + r5() * 2.4, "#ffffff");
+    }
+    ctx.globalAlpha = 1;
+    /* snow settled on crates, barrels and the rowing boat */
+    ell(170, 424, 24, 5, "rgba(240,246,255,.9)");
+    ell(174, 392, 19, 4.5, "rgba(240,246,255,.9)");
+    ell(252, 438, 56, 5, "rgba(240,246,255,.75)");
+    ell(583, 436, 34, 5, "rgba(240,246,255,.85)");
+  }
+
+  /* vignette + frame line */
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(4,6,18,.38)");
+  rect(0, 0, W, H, vg);
+  ctx.strokeStyle = "rgba(255,233,184,.25)"; ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, W - 2, H - 2);
 }
 
-/* ================= game state ================= */
-const $ = (id) => document.getElementById(id);
-const cvA = $("cvA"), cvB = $("cvB");
+/* ================================================================
+   GAME STATE + UI
+   ================================================================ */
 const params = new URLSearchParams(location.search);
+const demo = params.has("demo");
 
 const state = {
-  level: 0, found: new Set(), score: 0, lives: 3, seconds: 0,
-  playing: true, hintId: null, hintUntil: 0, wrong: null, muted: false,
-  unlocked: 1, finishedAll: false,
-};
-try {
-  state.unlocked = Math.max(1, Math.min(LEVELS.length,
-    parseInt(localStorage.getItem("harborlight-unlocked") || "1", 10) || 1));
-} catch (e) { /* file:// may deny storage; play on without it */ }
-
-function saveUnlocked() {
-  try { localStorage.setItem("harborlight-unlocked", String(state.unlocked)); } catch (e) {}
-}
-
-/* ---------- sound (WebAudio, no files) ---------- */
-let audioCtx = null;
-function tone(freq, dur, type, gain, when, slideTo) {
-  if (state.muted) return;
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const t0 = audioCtx.currentTime + (when || 0);
-    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-    osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, t0);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-    g.gain.setValueAtTime(gain || 0.12, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g).connect(audioCtx.destination);
-    osc.start(t0); osc.stop(t0 + dur + 0.02);
-  } catch (e) { /* no audio available */ }
-}
-const sfx = {
-  good() { tone(880, 0.14, "sine", 0.14); tone(1318, 0.2, "sine", 0.12, 0.07); },
-  bad() { tone(196, 0.24, "sawtooth", 0.07, 0, 130); },
-  hint() { tone(1567, 0.16, "triangle", 0.12); tone(2093, 0.22, "triangle", 0.1, 0.09); },
-  win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.34, "triangle", 0.14, i * 0.13)); },
-  lose() { [392, 330, 262].forEach((f, i) => tone(f, 0.3, "triangle", 0.12, i * 0.16)); },
+  level: 0, found: new Set(), lives: 5, hints: 3,
+  score: 0, seconds: 0, playing: true,
+  wrong: [],            // {x,y,until,panel}
+  hintAt: null,         // {x,y,until}
+  done: new Set(),      // completed level indexes
+  streak: 0,            // consecutive finds without a wrong click
+  confetti: [],         // win celebration particles {x,y,vx,vy,rot,c,born}
+  frozen: demo,         // demo renders one still frame (for screenshots)
 };
 
-/* ---------- HUD ---------- */
-function fmtTime(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
-function toast(msg) { $("toast").textContent = msg; }
-function refreshHud() {
-  const level = LEVELS[state.level];
-  $("levelKicker").textContent = "Level " + (state.level + 1) + " of " + LEVELS.length;
-  $("levelName").textContent = level.name;
-  $("leftVal").textContent = level.diffs.length - state.found.size;
-  $("scoreVal").textContent = state.score;
-  $("timeVal").textContent = fmtTime(state.seconds);
-  $("livesVal").innerHTML = "♥".repeat(Math.max(0, state.lives)) +
-    '<span class="off">' + "♥".repeat(Math.max(0, 3 - state.lives)) + "</span>";
-  $("progressFill").style.width = (state.found.size / level.diffs.length * 100) + "%";
-  const dots = $("levelDots");
+function level(){ return LEVELS[state.level]; }
+function remaining(){ return level().diffs.length - state.found.size; }
+
+function toast(msg, cls){
+  const el = $("toast");
+  el.textContent = msg;
+  el.className = "toast" + (cls ? " " + cls : "");
+}
+
+function refreshHud(){
+  $("left").textContent = remaining();
+  $("score").textContent = state.score.toLocaleString("en-US");
+  const m = Math.floor(state.seconds / 60), s = state.seconds % 60;
+  $("time").textContent = m + ":" + String(s).padStart(2, "0");
+  $("lives").textContent = "❤".repeat(Math.max(0, state.lives)) + "♡".repeat(Math.max(0, 5 - state.lives));
+  $("hints").textContent = state.hints;
+  $("hintBtn").disabled = state.hints <= 0 || !state.playing;
+  $("levelname").innerHTML = "Level " + (state.level + 1) +
+    " <span>&middot; " + level().name + " &middot; find " + level().diffs.length + "</span>";
+  $("prog").style.width = (state.found.size / level().diffs.length * 100) + "%";
+  const dots = $("dots");
   dots.innerHTML = "";
-  LEVELS.forEach((lv, i) => {
+  LEVELS.forEach((_, i) => {
     const b = document.createElement("button");
-    b.className = "dot" + (i === state.level ? " current" : i < state.unlocked - 1 || (state.finishedAll) ? " done" : "");
-    b.textContent = i < state.unlocked ? String(i + 1) : "🔒";
-    b.title = lv.name + (i < state.unlocked ? "" : " (locked)");
-    b.disabled = i >= state.unlocked;
-    b.onclick = () => startLevel(i, true);
+    b.type = "button";
+    b.className = "dot" + (i === state.level ? " now" : state.done.has(i) ? " done" : "");
+    b.title = "Level " + (i + 1) + ": " + LEVELS[i].name;
+    b.addEventListener("click", () => startLevel(i));
     dots.appendChild(b);
   });
 }
 
-/* ---------- level flow ---------- */
-function startLevel(idx, keepScore) {
-  state.level = Math.max(0, Math.min(LEVELS.length - 1, idx));
+function startLevel(i){
+  state.level = Math.max(0, Math.min(LEVELS.length - 1, i));
   state.found = new Set();
-  state.lives = 3; state.seconds = 0; state.playing = true;
-  state.hintId = null; state.wrong = null; state.finishedAll = false;
-  if (!keepScore) state.score = 0;
+  state.lives = 5; state.hints = 3; state.seconds = 0;
+  state.playing = true; state.wrong = []; state.hintAt = null;
+  state.streak = 0; state.confetti = [];
   $("overlay").classList.remove("show");
-  toast(LEVELS[state.level].sub + "  Find " + LEVELS[state.level].diffs.length + " differences.");
+  toast("Level " + (state.level + 1) + " — " + level().name +
+        ": find all " + level().diffs.length + " differences.");
   refreshHud();
 }
-function showOverlay(title, text, stars, nextLabel, onNext) {
-  $("ovTitle").textContent = title;
-  $("ovText").textContent = text;
-  $("ovStars").innerHTML = "★".repeat(stars) + '<span class="off">' + "★".repeat(3 - stars) + "</span>";
-  $("ovScore").textContent = "Score " + state.score + "  ·  " + fmtTime(state.seconds);
-  const next = $("ovNext");
-  next.textContent = nextLabel;
-  next.onclick = onNext;
-  $("ovReplay").onclick = () => startLevel(state.level, true);
+
+/* ---------- sound: tiny WebAudio chimes, no files ---------- */
+let audio = null;
+function tone(freq, at, dur, type, vol){
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === "suspended") audio.resume();
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol || 0.16, audio.currentTime + at);
+  g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + at + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(audio.currentTime + at); o.stop(audio.currentTime + at + dur + 0.02);
+}
+const sndFound = () => { tone(880, 0, 0.16); tone(1318, 0.09, 0.22); };
+const sndWrong = () => { tone(196, 0, 0.22, "triangle", 0.2); tone(147, 0.08, 0.26, "triangle", 0.18); };
+const sndWin   = () => [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.13, 0.3));
+
+/* ---------- clicking ---------- */
+function panelPoint(ev, cv){
+  const r = cv.getBoundingClientRect();
+  return [(ev.clientX - r.left) / r.width * W, (ev.clientY - r.top) / r.height * H];
+}
+function onClick(ev, panel){
+  if (!state.playing) return;
+  const [x, y] = panelPoint(ev, panel === 0 ? cvA : cvB);
+  const hit = level().diffs.findIndex((d, i) =>
+    !state.found.has(i) && Math.hypot(x - d.x, y - d.y) <= d.r);
+  if (hit >= 0){
+    state.found.add(hit);
+    state.streak++;
+    const streakBonus = Math.min(150, (state.streak - 1) * 25);
+    const gained = 200 + state.lives * 10 + streakBonus;
+    state.score += gained;
+    sndFound();
+    if (remaining() === 0) levelComplete();
+    else toast("Found it — " + level().diffs[hit].label + ". +" + gained + " pts" +
+               (streakBonus ? " (streak ×" + state.streak + ")" : "") +
+               ", " + remaining() + " to go.", "good");
+  } else {
+    state.streak = 0;
+    state.lives--;
+    state.score = Math.max(0, state.score - 50);
+    state.wrong.push({x, y, panel, until: performance.now() + 650});
+    sndWrong();
+    if (state.lives <= 0){
+      state.playing = false;
+      showOverlay(false);
+      toast("Out of lives — the harbour keeps its secrets this time.", "bad");
+    } else {
+      toast("Nothing different there. −50 pts, " + state.lives +
+            (state.lives === 1 ? " life" : " lives") + " left.", "bad");
+    }
+  }
+  refreshHud();
+}
+cvA.addEventListener("click", ev => onClick(ev, 0));
+cvB.addEventListener("click", ev => onClick(ev, 1));
+
+function useHint(){
+  if (!state.playing || state.hints <= 0) return;
+  const open = level().diffs.map((d, i) => i).filter(i => !state.found.has(i));
+  if (!open.length) return;
+  const pick = level().diffs[open[Math.floor(Math.random() * open.length)]];
+  state.hints--;
+  state.score = Math.max(0, state.score - 150);
+  state.hintAt = {x: pick.x, y: pick.y, until: performance.now() + 2400};
+  tone(1174, 0, 0.18, "sine", 0.12);
+  toast("Hint: look around the pulsing ring (−150 pts).");
+  refreshHud();
+}
+$("hintBtn").addEventListener("click", useHint);
+$("restartBtn").addEventListener("click", () => startLevel(state.level));
+
+/* confetti burst over both panels when a level is cleared */
+function spawnConfetti(){
+  const cols = ["#ffd166", "#ff5d73", "#3ddc97", "#4cc9f0", "#f72585", "#f4ead8"];
+  const r = rng(9000 + state.level * 137 + state.found.size);
+  state.confetti = [];
+  for (let i = 0; i < 130; i++){
+    state.confetti.push({
+      x: r() * W, y: -20 - r() * 190,
+      vx: (r() - 0.5) * 46, vy: 74 + r() * 96,
+      rot: r() * Math.PI, vr: (r() - 0.5) * 7,
+      w: 5 + r() * 6, h: 3 + r() * 5,
+      c: cols[i % cols.length], born: performance.now(),
+    });
+  }
+}
+function drawConfetti(ctx, now){
+  if (!state.confetti.length) return;
+  const age = state.frozen ? 1.55 : (now - state.confetti[0].born) / 1000;
+  if (age > 4.2){ state.confetti = []; return; }
+  state.confetti.forEach(p => {
+    const x = p.x + p.vx * age + Math.sin(age * 3 + p.rot * 4) * 12;
+    const y = p.y + p.vy * age + 34 * age * age;
+    if (y > H + 16) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(p.rot + p.vr * age);
+    ctx.globalAlpha = Math.max(0, Math.min(1, 4.2 - age));
+    ctx.fillStyle = p.c;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  });
+}
+
+function levelComplete(){
+  state.playing = false;
+  state.done.add(state.level);
+  spawnConfetti();
+  const timeBonus = Math.max(0, 600 - state.seconds * 2);
+  const lifeBonus = state.lives * 100;
+  state.score += timeBonus + lifeBonus;
+  sndWin();
+  showOverlay(true, timeBonus, lifeBonus);
+  refreshHud();
+}
+
+function showOverlay(won, timeBonus, lifeBonus){
+  const last = state.level === LEVELS.length - 1;
+  const allDone = won && last && state.done.size === LEVELS.length;
+  $("ovStars").textContent = !won ? "☆☆☆"
+    : state.lives >= 5 ? "★★★" : state.lives >= 3 ? "★★☆" : "★☆☆";
+  $("ovTitle").textContent = !won ? "Out of lives"
+    : allDone ? "Harbour Master!" : "Level complete!";
+  $("ovText").innerHTML = !won
+    ? "You found <b>" + state.found.size + " of " + level().diffs.length +
+      "</b> differences in <b>" + level().name + "</b>. Shake off the sea spray and try again."
+    : allDone
+    ? "Every difference in all <b>" + LEVELS.length + " levels</b> found. Final score <b>" +
+      state.score.toLocaleString("en-US") + "</b> — the dusk holds no more secrets from you."
+    : "All <b>" + level().diffs.length + "</b> differences found in <b>" + level().name +
+      "</b>.<br>Time bonus <b>+" + timeBonus + "</b> · lives bonus <b>+" + lifeBonus +
+      "</b> · score <b>" + state.score.toLocaleString("en-US") + "</b>";
+  $("ovMain").textContent = !won ? "Try again"
+    : allDone ? "Play again from level 1" : "Next level";
   $("overlay").classList.add("show");
 }
-function levelWon() {
-  state.playing = false;
-  const bonus = state.lives * 50 + Math.max(0, 240 - state.seconds);
-  state.score += bonus;
-  const last = state.level === LEVELS.length - 1;
-  state.unlocked = Math.max(state.unlocked, Math.min(LEVELS.length, state.level + 2));
-  saveUnlocked();
-  sfx.win();
-  const stars = state.lives === 3 && state.seconds <= 150 ? 3 : state.lives >= 2 ? 2 : 1;
-  refreshHud();
-  if (last) {
-    state.finishedAll = true; refreshHud();
-    showOverlay("Harbour mastered! 🏮",
-      "Every lantern, gull and barrel accounted for across all five evenings. Bonus +" + bonus + ".",
-      stars, "Play from level 1", () => startLevel(0, false));
-  } else {
-    showOverlay("Level complete! 🎉",
-      "Sharp eyes — that was every last change. Time & lives bonus +" + bonus + ".",
-      stars, "Next: " + LEVELS[state.level + 1].name + " →",
-      () => startLevel(state.level + 1, true));
-  }
-}
-function levelLost() {
-  state.playing = false;
-  sfx.lose();
-  showOverlay("Out of lives 🌧",
-    "The pier keeps its secrets this time. Shake it off and look again — the changes are all still there.",
-    0, "Try this level again", () => startLevel(state.level, true));
-}
+$("ovMain").addEventListener("click", () => {
+  if (state.lives <= 0) startLevel(state.level);
+  else if (state.level === LEVELS.length - 1 && state.done.size === LEVELS.length){
+    state.done.clear(); state.score = 0; startLevel(0);
+  } else startLevel(state.level + 1);
+});
+$("ovReplay").addEventListener("click", () => startLevel(state.level));
 
-/* ---------- interaction ---------- */
-function useHint() {
-  if (!state.playing) return;
-  const level = LEVELS[state.level];
-  const remaining = level.diffs.filter((id) => !state.found.has(id));
-  if (!remaining.length) return;
-  state.hintId = remaining[Math.floor(Math.random() * remaining.length)];
-  state.hintUntil = performance.now() + 1900;
-  state.score = Math.max(0, state.score - 50);
-  sfx.hint();
-  toast("Hint: look where the blue ring pulses… (−50)");
-  refreshHud();
-}
-function handleClick(panel, ev) {
-  if (!state.playing) return;
-  const rect = ev.target.getBoundingClientRect();
-  const x = (ev.clientX - rect.left) / rect.width * W;
-  const y = (ev.clientY - rect.top) / rect.height * H;
-  const level = LEVELS[state.level];
-  let hit = null, best = 1e9;
-  for (const id of level.diffs) {
-    if (state.found.has(id)) continue;
-    const d = DIFFS[id], dist = Math.hypot(x - d.x, y - d.y);
-    if (dist <= d.r + 8 && dist < best) { best = dist; hit = id; }
-  }
-  if (hit) {
-    state.found.add(hit);
-    state.score += 100;
-    if (state.hintId === hit) state.hintId = null;
-    sfx.good();
-    const left = level.diffs.length - state.found.size;
-    toast("Found it — " + DIFFS[hit].label + "! " + (left ? left + " to go." : ""));
-    refreshHud();
-    if (left === 0) setTimeout(levelWon, 650);
-  } else {
-    /* clicking an already-found spot is free */
-    for (const id of state.found) {
-      const d = DIFFS[id];
-      if (Math.hypot(x - d.x, y - d.y) <= d.r + 8) { toast("Already found that one."); return; }
-    }
-    state.lives--; state.score = Math.max(0, state.score - 25);
-    state.wrong = { panel, x, y, until: performance.now() + 650 };
-    sfx.bad();
-    const board = $(panel === "A" ? "boardA" : "boardB");
-    board.classList.remove("shake"); void board.offsetWidth; board.classList.add("shake");
-    toast(state.lives > 0 ? "Not there — " + state.lives + (state.lives === 1 ? " life" : " lives") + " left. (−25)"
-                          : "Not there…");
-    refreshHud();
-    if (state.lives <= 0) setTimeout(levelLost, 700);
-  }
-}
-cvA.addEventListener("click", (ev) => handleClick("A", ev));
-cvB.addEventListener("click", (ev) => handleClick("B", ev));
-$("hintBtn").onclick = useHint;
-$("restartBtn").onclick = () => startLevel(state.level, true);
-$("soundBtn").onclick = () => {
-  state.muted = !state.muted;
-  $("soundBtn").textContent = state.muted ? "🔇" : "🔊";
-};
-document.addEventListener("keydown", (ev) => {
+document.addEventListener("keydown", ev => {
   const k = ev.key.toLowerCase();
   if (k === "h") useHint();
-  else if (k === "r") startLevel(state.level, true);
-  else if (k === "m") $("soundBtn").click();
-  else if (k >= "1" && k <= "5") { const i = +k - 1; if (i < state.unlocked) startLevel(i, true); }
-  else if (ev.key === "ArrowRight" && state.level + 1 < state.unlocked) startLevel(state.level + 1, true);
-  else if (ev.key === "ArrowLeft" && state.level > 0) startLevel(state.level - 1, true);
-  else if (k === "n" && $("overlay").classList.contains("show")) $("ovNext").click();
+  else if (k === "r") startLevel(state.level);
+  else if (k === "arrowright") startLevel(state.level + 1);
+  else if (k === "arrowleft") startLevel(state.level - 1);
+  else if (k >= "1" && k <= String(LEVELS.length)) startLevel(Number(k) - 1);
+  else if (k === "enter" && $("overlay").classList.contains("show")) $("ovMain").click();
 });
 
-/* ---------- render loop: scene + markers ---------- */
-function drawMarkers(c, now) {
-  const level = LEVELS[state.level];
-  for (const id of state.found) {
-    const d = DIFFS[id];
-    const pulse = 1 + Math.sin(now / 260) * 0.07;
-    c.save();
-    c.lineWidth = 5; c.strokeStyle = "rgba(20,40,24,0.55)";
-    circ(c, d.x, d.y, d.r * pulse + 3); c.stroke();
-    c.lineWidth = 3.4; c.strokeStyle = "#58d68d";
-    circ(c, d.x, d.y, d.r * pulse); c.stroke();
-    c.lineWidth = 1.6; c.strokeStyle = "rgba(255,255,255,0.9)";
-    circ(c, d.x, d.y, d.r * pulse - 3.4); c.stroke();
+/* ---------- markers + render loop ---------- */
+function drawMarkers(ctx, now){
+  level().diffs.forEach((d, i) => {
+    if (!state.found.has(i)) return;
+    const pulse = state.frozen ? 0.5 : (Math.sin(now / 260) + 1) / 2;
+    ctx.save();
+    ctx.strokeStyle = "#3ddc97"; ctx.lineWidth = 4;
+    ctx.shadowColor = "rgba(61,220,151,.9)"; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 0.72 + pulse * 3, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 1.8; ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 0.72 + pulse * 3, 0, 7); ctx.stroke();
     /* check badge */
-    const bx = d.x + d.r * 0.72, by = d.y - d.r * 0.72;
-    circ(c, bx, by, 10); c.fillStyle = "#58d68d"; c.fill();
-    c.lineWidth = 2; c.strokeStyle = "#eafff2"; circ(c, bx, by, 10); c.stroke();
-    c.strokeStyle = "#0e3a20"; c.lineWidth = 2.8; c.lineCap = "round"; c.lineJoin = "round";
-    c.beginPath(); c.moveTo(bx - 4.5, by + 0.5); c.lineTo(bx - 1.2, by + 3.8); c.lineTo(bx + 5, by - 3.6); c.stroke();
-    c.restore();
-  }
-  if (state.hintId && now < state.hintUntil) {
-    const d = DIFFS[state.hintId];
-    const pulse = 1 + Math.sin(now / 130) * 0.16;
-    c.save();
-    c.setLineDash([9, 7]); c.lineDashOffset = -now / 28;
-    c.lineWidth = 4; c.strokeStyle = "#6ee7e0";
-    circ(c, d.x, d.y, (d.r + 9) * pulse); c.stroke();
-    glowDot(c, d.x, d.y, d.r + 26, "#6ee7e0", 0.35);
-    c.restore();
+    const bx = d.x + d.r * 0.52, by = d.y - d.r * 0.52;
+    ctx.fillStyle = "#3ddc97";
+    ctx.beginPath(); ctx.arc(bx, by, 11, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#0b2e1f"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(bx - 5, by); ctx.lineTo(bx - 1.5, by + 4); ctx.lineTo(bx + 5.5, by - 4.5);
+    ctx.stroke();
+    ctx.restore();
+  });
+  if (state.hintAt && (state.frozen || now < state.hintAt.until)){
+    const {x, y} = state.hintAt;
+    const pulse = state.frozen ? 0.6 : (Math.sin(now / 150) + 1) / 2;
+    ctx.save();
+    ctx.strokeStyle = "#ffc857"; ctx.lineWidth = 4; ctx.setLineDash([10, 8]);
+    ctx.shadowColor = "rgba(255,200,87,.9)"; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(x, y, 40 + pulse * 10, 0, 7); ctx.stroke();
+    ctx.restore();
   }
 }
-function drawWrong(c, panel, now) {
-  const w = state.wrong;
-  if (!w || w.panel !== panel || now > w.until) return;
-  const a = Math.max(0, (w.until - now) / 650);
-  c.save(); c.globalAlpha = a;
-  c.strokeStyle = "#ff6b6b"; c.lineWidth = 5; c.lineCap = "round";
-  const s = 15;
-  c.beginPath();
-  c.moveTo(w.x - s, w.y - s); c.lineTo(w.x + s, w.y + s);
-  c.moveTo(w.x + s, w.y - s); c.lineTo(w.x - s, w.y + s);
-  c.stroke();
-  c.lineWidth = 3; circ(c, w.x, w.y, 24 + (1 - a) * 14); c.stroke();
-  c.restore();
+function drawWrong(ctx, panel, now){
+  state.wrong = state.wrong.filter(w => state.frozen || now < w.until);
+  state.wrong.filter(w => w.panel === panel).forEach(w => {
+    ctx.save();
+    ctx.strokeStyle = "#ff5d73"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(255,93,115,.9)"; ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(w.x - 13, w.y - 13); ctx.lineTo(w.x + 13, w.y + 13);
+    ctx.moveTo(w.x + 13, w.y - 13); ctx.lineTo(w.x - 13, w.y + 13);
+    ctx.stroke();
+    ctx.restore();
+  });
 }
-function frame(now) {
-  const t = now / 1000, level = LEVELS[state.level];
-  for (const [cv, variant] of [[cvA, "A"], [cvB, "B"]]) {
-    const c = cv.getContext("2d");
-    c.clearRect(0, 0, W, H);
-    drawScene(c, level, variant, t);
-    drawMarkers(c, now);
-    drawWrong(c, variant, now);
-  }
-  requestAnimationFrame(frame);
+function render(now){
+  const t = state.frozen ? 2.4 : now / 1000;
+  paintScene(ctxA, level(), false, t);
+  paintScene(ctxB, level(), true, t);
+  drawMarkers(ctxA, now); drawMarkers(ctxB, now);
+  drawWrong(ctxA, 0, now); drawWrong(ctxB, 1, now);
+  drawConfetti(ctxA, now); drawConfetti(ctxB, now);
+  if (!state.frozen) requestAnimationFrame(render);
 }
+
+/* timer */
 setInterval(() => {
-  if (state.playing) { state.seconds++; $("timeVal").textContent = fmtTime(state.seconds); }
+  if (state.playing && !state.frozen){ state.seconds++; refreshHud(); }
 }, 1000);
 
-/* ---------- boot + demo parameters for screenshots ----------
-   ?level=3        start on that level (1-based)
-   ?found=4        pre-mark the first 4 differences as found
-   ?win=1          show the level-complete overlay
-   ?score=650&time=95&lives=2   dress the HUD for a demo shot   */
-(function boot() {
-  const lv = parseInt(params.get("level") || "1", 10);
-  startLevel(isNaN(lv) ? 0 : lv - 1, false);
-  state.unlocked = Math.max(state.unlocked, state.level + 1);
-  const foundN = parseInt(params.get("found") || "0", 10);
-  if (!isNaN(foundN) && foundN > 0) {
-    LEVELS[state.level].diffs.slice(0, foundN).forEach((id) => state.found.add(id));
-    state.score = state.found.size * 100;
-  }
-  const sc = parseInt(params.get("score") || "", 10);
-  if (!isNaN(sc)) state.score = sc;
-  const tm = parseInt(params.get("time") || "", 10);
-  if (!isNaN(tm)) state.seconds = tm;
-  const li = parseInt(params.get("lives") || "", 10);
-  if (!isNaN(li)) state.lives = Math.max(0, Math.min(3, li));
-  if (params.get("hint") === "1") {
-    const remaining = LEVELS[state.level].diffs.filter((id) => !state.found.has(id));
-    if (remaining.length) { state.hintId = remaining[0]; state.hintUntil = performance.now() + 600000; }
-  }
-  refreshHud();
-  if (params.get("win") === "1") {
-    LEVELS[state.level].diffs.forEach((id) => state.found.add(id));
+/* ---------- demo parameters (screenshots / sharing a state) ----------
+   ?demo=1&level=3&found=4&win=1&score=2450&time=83&lives=4&hint=1
+   Freezes animation and pre-marks the first N differences as found.
+   Without ?demo the game plays normally. */
+(function init(){
+  if (demo){
+    const lv = Math.max(1, Math.min(LEVELS.length, Number(params.get("level") || 1)));
+    startLevel(lv - 1);
+    const n = Math.max(0, Math.min(level().diffs.length, Number(params.get("found") || 0)));
+    for (let i = 0; i < n; i++) state.found.add(i);
+    state.score = Number(params.get("score") || n * 240);
+    state.seconds = Number(params.get("time") || 47);
+    state.lives = Math.max(0, Math.min(5, Number(params.get("lives") || 5)));
+    if (params.has("hint")){
+      const open = level().diffs.find((d, i) => !state.found.has(i));
+      if (open) state.hintAt = {x: open.x, y: open.y, until: Infinity};
+    }
+    if (params.has("win")){
+      level().diffs.forEach((_, i) => state.found.add(i));
+      state.done.add(state.level);
+      state.playing = false;
+      spawnConfetti();
+      showOverlay(true, 420, state.lives * 100);
+    }
+    toast(n > 0 && !params.has("win")
+      ? "Found it — " + level().diffs[n - 1].label + ". " + remaining() + " to go."
+      : "Click a spot that differs between the two panels — either panel works.",
+      n > 0 ? "good" : "");
     refreshHud();
-    levelWon();
+  } else {
+    startLevel(0);
   }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(render);
 })();
 </script>
 </body>
